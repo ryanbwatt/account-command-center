@@ -224,6 +224,12 @@ def _sf_validate_write(fields: dict) -> dict:
                     f"ForecastCategory {v!r} not in {sorted(_SF_FORECAST_CATEGORIES)}"
                 )
             payload[k] = v
+        elif k == "StageName":
+            # Live picklist from the org, never hardcoded. Fail closed if it can't be read.
+            stages = _sf_picklists().get("StageName") or []
+            if str(v) not in stages:
+                raise ValueError(f"StageName {v!r} is not an active stage. Valid: {stages}")
+            payload[k] = str(v)
         elif k == "CloseDate":
             try:
                 d = datetime.strptime(str(v), "%Y-%m-%d").date()

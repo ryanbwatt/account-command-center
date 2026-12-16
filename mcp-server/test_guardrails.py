@@ -23,13 +23,19 @@ def setup(owner=ME):
         ok = SimpleNamespace(returncode=0, stderr="")
         if args[:3] == ["sf", "data", "query"]:
             return ok, {"status": 0, "result": {"records": [rec]}}
+        if args[:3] == ["sf", "sobject", "describe"]:
+            stage = {"name": "StageName", "picklistValues": [
+                {"value": "Prospecting", "active": True}, {"value": "Closed Won", "active": True},
+                {"value": "Old Stage", "active": False}]}
+            return ok, {"status": 0, "result": {"fields": [stage]}}
         return ok, {"status": 0, "result": {"id": "006X"}}
 
     server._sf_run = fake_run
+    server._SF_PICKLIST_CACHE.clear()
 
 
 def writes():
-    return [a for a in calls if a[:3] != ["sf", "data", "query"]]
+    return [a for a in calls if a[:3] not in (["sf", "data", "query"], ["sf", "sobject", "describe"])]
 
 
 def raises(exc, fn, *a, **kw):
@@ -82,6 +88,16 @@ def test_invalid_values_rejected():
                    {"Amount": -1}, {"CloseDate": "12/31/2099"}, {"CloseDate": "2000-01-01"}):
         raises(ValueError, server.sf_update_opportunity, "006X", fields, dry_run=False)
     assert writes() == []
+
+
+
+def test_stage_name_validated():
+    setup()
+    for bad in ("Prospectng", "Old Stage", ""):
+        raises(ValueError, server.sf_update_opportunity, "006X", {"StageName": bad}, dry_run=False)
+    assert writes() == []
+    out = server.sf_update_opportunity("006X", {"StageName": "Closed Won"}, dry_run=False)
+    assert out["fields"] == {"StageName": "Closed Won"} and len(writes()) == 1
 
 
 if __name__ == "__main__":
