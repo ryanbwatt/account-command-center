@@ -162,7 +162,8 @@ or a required step errored), make the last line of your output: JOB FAILED: <one
   echo "==== exit=$rc $(date '+%F %T') ===="
 } >>"$LOG" 2>&1
 
-reason="$(printf '%s\n' "$out" | grep -o 'JOB FAILED:.*' | tail -1)"
+# Only the last non-empty line counts: the model may quote the instruction mid-run.
+reason="$(printf '%s\n' "$out" | grep -v '^[[:space:]]*$' | tail -1 | grep -o 'JOB FAILED:.*')"
 if [[ $rc -ne 0 || -n "$reason" ]]; then
   [[ -z "$reason" ]] && reason="claude exited $rc: $(printf '%s\n' "$out" | tail -1 | cut -c1-200)"
   "$REPO/scripts/job_alert.sh" "$JOB" "$reason" "$LOG"

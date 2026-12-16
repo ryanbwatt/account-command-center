@@ -53,6 +53,25 @@ on run argv
 	end tell
 end run
 APPLESCRIPT
+  # Mail's `reply` always prepends the parent's "Apple-Mail-URLShareUserContentTopClass" div
+  # (present when the parent was composed in Mail, e.g. the user's own sends) above our html,
+  # so the greeting showed twice. That div is the parent's greeting: drop ours and let it stand.
+  /usr/bin/python3 -I - "$src" "$html" <<'PY'
+import email, email.policy, html, re, sys
+m = email.message_from_bytes(open(sys.argv[1], "rb").read(), policy=email.policy.default)
+part = m.get_body(("html",))
+src = part.get_content() if part else ""
+top = re.search(r'<div[^>]*Apple-Mail-URLShareUserContentTopClass[^>]*>(.*?)</div>', src, re.S)
+if top:
+    stray = html.unescape(re.sub(r"<[^>]+>", "", top.group(1))).strip()
+    out = open(sys.argv[2]).read()
+    greet = re.compile(r'<div>\s*(Hi|Hello|Hey|Dear)\b[^<]*,\s*</div>\n?', re.I)
+    if re.match(r"(Hi|Hello|Hey|Dear)\b.*,$", stray, re.I) and greet.search(out):
+        open(sys.argv[2], "w").write(greet.sub("", out, count=1))
+        print(f"NOTE: Mail adds the parent's greeting ({stray!r}); dropped the body's own greeting", file=sys.stderr)
+    else:
+        print(f"WARN: Mail will prepend {stray!r} above the body; delete it in the draft", file=sys.stderr)
+PY
   /usr/bin/python3 -I - "$src" >> "$html" <<'PY'
 import email, email.policy, html, re, sys
 m = email.message_from_bytes(open(sys.argv[1], "rb").read(), policy=email.policy.default)

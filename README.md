@@ -4,6 +4,8 @@ A [Claude Code](https://claude.com/claude-code) workspace that acts as an AI ass
 
 It was built by an account manager at an enterprise video company and is published as a working example of an agentic sales-ops setup. Nothing in it is specific to that company: hostnames, Salesforce field names, account lists and branding all come from a local config file you create.
 
+**History:** this is a sanitized single-commit export of a private working repo (about 87 commits, Aug–Dec 2026). The Salesforce write guardrails (owned-only, field allowlist, validation, `dry_run` default) are tested with a mocked SF CLI: `cd mcp-server && uv run python test_guardrails.py`.
+
 ## What it connects to
 
 | System | How | Used for |
