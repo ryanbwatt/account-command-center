@@ -1,0 +1,34 @@
+{
+ "account_id": "001DEMO00000000F",
+ "available": true,
+ "unit": "credits",
+ "commit_per_month": 200000,
+ "rate_limit_events_30d": 0,
+ "seats": {
+  "licensed": 250,
+  "active_30d": 74
+ },
+ "use_cases": [
+  {
+   "name": "Contract clause extraction",
+   "stage": "pilot",
+   "sponsor": "Ben Adler",
+   "note": "acceptance criteria: 95% clause recall on a 200-contract gold set; 91% on 2026-12-12"
+  },
+  {
+   "name": "Deposition summaries",
+   "stage": "exploring",
+   "sponsor": "Elena Vasquez"
+  }
+ ],
+ "ramp_plan": "Onboarding: 30% of commit by month 2, 70% by month 4, 90% by month 6",
+ "months": [
+  {
+   "month": "2026-11",
+   "used": 58000,
+   "by_use_case": {
+    "Contract clause extraction": 58000
+   }
+  }
+ ]
+}

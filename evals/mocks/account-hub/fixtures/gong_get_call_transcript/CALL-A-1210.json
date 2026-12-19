@@ -1,0 +1,17 @@
+{
+ "id": "CALL-A-1210",
+ "title": "Meridian Bank QBR",
+ "date": "2026-12-10T15:00:00Z",
+ "duration_mins": 55,
+ "parties": [
+  "priya.natarajan@meridian-bank.example",
+  "wen.li@meridian-bank.example",
+  "jordan.lee@vendor.example"
+ ],
+ "brief": "Quarterly review. Usage is above commit for the second month running. Month-end close batches hit rate limits. Fraud ops pilot is the next production use case.",
+ "key_points": "1. Priya: KYC review now covers 100% of new retail accounts; average review time cut from 22 to 6 minutes (their internal measure).\n2. Rate-limit errors during the month-end batch window delayed two KYC runs; Priya wants a capacity plan before renewal talks.\n3. Wen Li: fraud ops agent pilot is promising but she needs a false-positive rate on their 500-case gold set before she asks for budget.\n4. Procurement (Daniel) will lead renewal; he has not joined a call since signing.",
+ "highlights_next_steps": "- Jordan: send capacity plan for month-end batch window (due 2026-12-20)\n- Jordan: set up eval run of fraud agent on Wen's 500-case gold set\n- Priya: intro to Daniel Osei for renewal planning",
+ "url": "https://calls.example/CALL-A-1210",
+ "account": "Meridian Bank",
+ "transcript_available": false
+}

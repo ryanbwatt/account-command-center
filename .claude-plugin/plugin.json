@@ -1,0 +1,12 @@
+{
+  "name": "account-command-center",
+  "displayName": "Account Command Center",
+  "version": "0.2.0",
+  "description": "An AI-native operating system for enterprise CSMs and account managers: book-wide risk/expansion radar, consumption-aware account plans, cited briefs, approval-gated CRM writes, draft-only email that learns from your edits, and an eval suite that proves it.",
+  "author": {"name": "Ryan Watt", "url": "https://github.com/ryanbwatt"},
+  "homepage": "https://github.com/ryanbwatt/account-command-center",
+  "repository": "https://github.com/ryanbwatt/account-command-center",
+  "license": "MIT",
+  "keywords": ["customer-success", "account-management", "sales", "crm", "salesforce", "gong", "evals"],
+  "skills": ["./.claude/skills/"]
+}

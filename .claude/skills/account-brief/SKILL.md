@@ -28,6 +28,7 @@ Once resolved, fan out in parallel:
 1. `sf_get_account(account_id)` — ARR, tier, contract dates, owner
 2. `sf_get_opportunities(account_id)` — open + recently closed opps (stage, close date, amount)
 3. `sf_get_contacts(account_id)` — key contacts + titles
+3b. `usage_get_monthly(account_id)` — consumption vs. commit by month and use case, seats, rate-limit events. `available: false` → consumption is not visible
 4. **Call notes** per `docs/call-notes.md`: `gong_search_calls(account_name, days_back=90)`, then
    `gong_get_call_highlights(call_id)` for the 2–3 most recent (briefs, key points, action items via
    Salesforce Gong sync). No verbatim transcript there; link the Gong `url` for exact wording.
@@ -48,7 +49,7 @@ Once resolved, fan out in parallel:
 Write the brief with exactly these sections. Every claim traces to a source; if a source
 returned nothing, say so in that section — never pad.
 
-1. **Snapshot** — ARR, tier, contract start/end, account owner (from SF)
+1. **Snapshot** — ARR, tier, contract start/end, account owner (from SF); consumption: last full month vs. commit, 3-month trend, under-pacing or saturation (from the usage feed, or "not visible")
 2. **Open opportunities** — one line each: name · stage · close date · amount (from SF)
 3. **Key contacts** — name · title (from SF)
 4. **Recent calls & notes** — per call: date · title · 1–2 line highlight + any open action items.
@@ -80,7 +81,7 @@ Print a 5–8 line summary to the terminal and report the saved path.
 tighter, forward-looking cut for walking into a call. Same fan-out, but the output is:
 1. **Since last time** — from the most recent call(s) (Gong, or a newer filed note): what was discussed, decided, and
    what's still open. Lead with open action items owned by either side. Keep citation links.
-2. **Account snapshot** — MRR/ARR · next renewal date · open opps (name · stage · amount) — from SF.
+2. **Account snapshot** — MRR/ARR · next renewal date · open opps (name · stage · amount) — from SF · consumption vs. commit (or "not visible").
 3. **Live tickets** — open JIRA that could come up (key · status · summary).
 4. **Talking points** — 3–5 bullets: what to raise, risks to get ahead of, the next step to land.
 

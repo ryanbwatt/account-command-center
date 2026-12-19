@@ -84,6 +84,18 @@ def test_invalid_values_rejected():
     assert writes() == []
 
 
+def test_usage_sums_tenants_and_reports_missing_feed():
+    server.F.update(account_usage="AU__c", month="Month__c", tenant_monthly_usage="TMU__c",
+                    account="Acct__c", bandwidth_combined_gb="BW__c", average_storage_gb="ST__c")
+    rows = [{"AU__r": {"Month__c": "11/1/2026"}, "BW__c": 10, "ST__c": 1},
+            {"AU__r": {"Month__c": "11/1/2026"}, "BW__c": 5, "ST__c": 2}]
+    server._sf_query = lambda soql: {"records": rows}
+    out = server.usage_get_monthly("001X")
+    assert out["months"] == [{"month": "2026-11", "metrics": {"bandwidth_combined_gb": 15.0, "average_storage_gb": 3.0}}], out
+    del server.F["tenant_monthly_usage"]
+    assert server.usage_get_monthly("001X")["available"] is False
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

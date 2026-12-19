@@ -1,0 +1,12 @@
+{
+ "id": "001DEMO00000000C",
+ "name": "Brightline Logistics",
+ "type": "Customer",
+ "industry": "Logistics",
+ "arr": 300000,
+ "mrr": 25000,
+ "contract_start": "2026-09-01",
+ "contract_end": "2027-08-31",
+ "renewal_date": "2027-08-31",
+ "owner": "Jordan Lee"
+}

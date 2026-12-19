@@ -1,0 +1,41 @@
+{
+ "account_id": "001DEMO00000000E",
+ "available": true,
+ "unit": "credits",
+ "commit_per_month": 350000,
+ "rate_limit_events_30d": 12,
+ "seats": {
+  "licensed": 300,
+  "active_30d": 284
+ },
+ "use_cases": [
+  {
+   "name": "Customer support agent",
+   "stage": "scaled",
+   "sponsor": "Hannah Ortiz"
+  }
+ ],
+ "months": [
+  {
+   "month": "2026-09",
+   "used": 352000,
+   "by_use_case": {
+    "Customer support agent": 352000
+   }
+  },
+  {
+   "month": "2026-10",
+   "used": 361000,
+   "by_use_case": {
+    "Customer support agent": 361000
+   }
+  },
+  {
+   "month": "2026-11",
+   "used": 368000,
+   "by_use_case": {
+    "Customer support agent": 368000
+   }
+  }
+ ]
+}

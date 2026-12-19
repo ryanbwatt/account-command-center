@@ -1,5 +1,5 @@
 {
-  "_comment": "Copy to config.local.json (gitignored) and fill in. Every machine-local value the hub reads lives here.",
+  "_comment": "Copy to config.local.json (gitignored) and fill in. Every machine-local value the hub reads lives here. Without config.local.json the workspace runs in demo mode on demo/book.json.",
   "sf_instance": "your-instance.my.salesforce.com",
   "sf_username": "you@example.com",
   "sf_user_id": "005XXXXXXXXXXXXXXX",
@@ -23,9 +23,9 @@
     "accounts_root": "$HOME/Accounts",
     "claude_config_dir": "~/.claude",
     "draft_lessons_file": "~/.claude/memory/draft-lessons.md",
-    "draft_diff_script": "~/account-command-center/scripts/draft_diff.py",
     "onedrive_root": "~/OneDrive",
-    "solutions_playbook": "$HOME/Accounts/_Solutions/README.md"
+    "solutions_playbook": "$HOME/Accounts/_Solutions/README.md",
+    "sent_mail": "~/Library/Mail/V10/<account-uuid>/Sent Messages.mbox"
   },
   "brand": {
     "colors": {
@@ -43,20 +43,6 @@
   "kb_base_url": "https://kb.example.com",
   "mail_account_name": "Work",
   "email_signature_html": "<div><b>--</b></div><div>Jordan Lee | Account Manager | Example Co.</div>",
-  "platform_api_base": "https://api.example-video.com/v1/service",
-  "platform_object_prefix": "Vendor",
-  "account_report": {
-    "account_name": "Acme Corp",
-    "partner_ids": [
-      1000001,
-      1000002,
-      1000003
-    ],
-    "dev_partner_ids": [
-      1000003
-    ],
-    "from_date": "2026-01-01"
-  },
   "tls_extra_ca": "",
   "folder_overrides": {
     "Globex Inc L&D": "Globex Inc",
@@ -67,10 +53,10 @@
     "placeholder_opportunity": {
       "Type": "Upsell",
       "RecordTypeId": "012000000000000AAA",
-      "sub_type": "Organic Growth",
+      "sub_type": "Expansion",
       "buyers": "Executive",
       "incumbents": "None",
-      "deal_type_detail": "Normal"
+      "deal_type_detail": "Standard"
     }
   },
   "account_tracker": {
@@ -175,5 +161,10 @@
     "quote_opportunity": "Custom_Field_72__c",
     "quote_product": "Custom_Field_73__c",
     "tenant_lookup": "Custom_Field_74__c"
-  }
+  },
+  "signature_marker": "^--\\s*$",
+  "usage_metrics": [
+    "bandwidth_combined_gb",
+    "average_storage_gb"
+  ]
 }

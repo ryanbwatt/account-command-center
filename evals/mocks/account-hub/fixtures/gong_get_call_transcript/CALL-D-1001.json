@@ -1,0 +1,16 @@
+{
+ "id": "CALL-D-1001",
+ "title": "Fernway University fall kickoff",
+ "date": "2026-10-01T14:00:00Z",
+ "duration_mins": 25,
+ "parties": [
+  "maya.chen@fernway.example",
+  "jordan.lee@vendor.example"
+ ],
+ "brief": "Fall semester rollout to faculty. Maya plans a provost update in January.",
+ "key_points": "1. Seats assigned to all 2,000 faculty and staff in September.\n2. Maya presents adoption to the provost in January and needs numbers.\n3. No usage reporting is set up on their side yet.",
+ "highlights_next_steps": "- Jordan: send adoption report template before winter break",
+ "url": "https://calls.example/CALL-D-1001",
+ "account": "Fernway University",
+ "transcript_available": false
+}

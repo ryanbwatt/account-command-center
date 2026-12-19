@@ -1,0 +1,12 @@
+{
+ "id": "001DEMO00000000D",
+ "name": "Fernway University",
+ "type": "Customer",
+ "industry": "Higher education",
+ "arr": 180000,
+ "mrr": 15000,
+ "contract_start": "2026-06-01",
+ "contract_end": "2027-05-31",
+ "renewal_date": "2027-05-31",
+ "owner": "Jordan Lee"
+}

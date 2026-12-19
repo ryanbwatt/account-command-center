@@ -1,0 +1,11 @@
+{
+  "name": "account-command-center",
+  "owner": {"name": "Ryan Watt", "url": "https://github.com/ryanbwatt"},
+  "plugins": [
+    {
+      "name": "account-command-center",
+      "source": "./",
+      "description": "AI-native operating system for enterprise CSMs and account managers."
+    }
+  ]
+}

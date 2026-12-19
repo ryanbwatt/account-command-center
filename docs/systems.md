@@ -25,6 +25,21 @@ before/after diff; only re-call with `dry_run=False` after the user approves). C
 append to `issues/.sf-audit.log`. Known quirk: `sf_create_opportunity` `primary_contact_id`
 fails on write — omit it and set the Contact Role manually.
 
+## Usage feed — metered consumption
+
+**Holds:** Monthly usage per account, summed across its tenants. **Tool:** `usage_get_monthly`.
+Live, it reads your CRM's monthly usage object (`sf_fields.tenant_monthly_usage`) for the metric
+fields listed in `config.local.json` `usage_metrics`. Commits come from the contract (`/account-audit`),
+not CRM allowance fields. Returns `available: false` when nothing is mapped. Skills then report
+consumption as **not visible** instead of guessing.
+
+## Demo mode
+
+With no `config.local.json` (or `ACC_DEMO=1`), `scripts/bootstrap.sh` starts
+`mcp-server/demo_server.py` instead of `server.py`. It serves the same tool names from the fictional
+book in `demo/book.json`, reuses the live write validator and owner check, and never persists a write.
+`evals/build_mocks.py` renders the eval mocks from the same book.
+
 ## Gong — call recordings & AI summaries
 
 **Status:** working via the Salesforce Gong sync. Gong call records (`sf_fields.gong_gong_call`)

@@ -18,7 +18,7 @@
 #   CLAUDE_CONFIG_DIR Claude Code profile (default: config paths.claude_config_dir, else $HOME/.claude)
 #
 # Optional config.local.json keys: paths.claude_config_dir, paths.draft_lessons_file,
-# paths.draft_diff_script, kb_base_url.
+# paths.sent_mail (enables the draft-vs-sent diff), kb_base_url.
 
 set -uo pipefail
 
@@ -45,12 +45,14 @@ do not create email drafts. If the workbook is open in Excel, do not edit it: en
   granola-sync) PROMPT="Run the granola-sync skill now. Follow .claude/skills/granola-sync/SKILL.md exactly. \
 The only files you may create or modify are new notes under the per-account folders (config paths.accounts_root) and appended rows in \
 _Archive/Granola/index.csv under that root; do not create email drafts." ;;
-  *) echo "usage: run_draft_job.sh pulse-tip|post-call|product-updates|account-tracker-update|granola-sync" >&2; exit 2 ;;
+  book-radar) PROMPT="Run the book-radar skill now for the whole book. Follow .claude/skills/book-radar/SKILL.md exactly. \
+The only file you may create is issues/_radar/radar-$(date +%F).md; do not create email drafts." ;;
+  *) echo "usage: run_draft_job.sh pulse-tip|post-call|product-updates|account-tracker-update|granola-sync|book-radar" >&2; exit 2 ;;
 esac
 
 # Learn from the user's edits: the job reads the rules plus how they edited last week's drafts before sending.
 LESSONS="$(_cfg paths.draft_lessons_file)"
-if [[ "$JOB" != account-tracker-update && "$JOB" != granola-sync ]]; then
+if [[ "$JOB" != account-tracker-update && "$JOB" != granola-sync && "$JOB" != book-radar ]]; then
   PROMPT="$PROMPT Before drafting, read issues/_draft-diff/latest.txt (the user's edits to recent drafts)${LESSONS:+ and $LESSONS} and apply those rules."
 fi
 
@@ -71,9 +73,8 @@ LOG="$LOG_DIR/$(date +%F).log"
 
 # Explicit day count leaves draft_diff's own since-last-run state alone for interactive sessions.
 mkdir -p "$REPO/issues/_draft-diff"
-DRAFT_DIFF="$(_cfg paths.draft_diff_script)"
-if [[ -n "$DRAFT_DIFF" ]]; then
-  python3 -I "${DRAFT_DIFF/#\~/$HOME}" 7 >"$REPO/issues/_draft-diff/latest.txt" 2>&1 || true
+if [[ -n "$(_cfg paths.sent_mail)" ]]; then
+  python3 -I "$REPO/scripts/draft_diff.py" 7 >"$REPO/issues/_draft-diff/latest.txt" 2>&1 || true
 else
   : >"$REPO/issues/_draft-diff/latest.txt"
 fi
@@ -121,6 +122,11 @@ if [[ "$JOB" == account-tracker-update ]]; then
     "mcp__granola__search_meetings" "mcp__granola__search_transcripts"
     "mcp__account-hub__gong_get_call_transcript"
   )
+fi
+
+# book-radar reads usage and the user's whole pipeline.
+if [[ "$JOB" == book-radar ]]; then
+  ALLOWED+=( "mcp__account-hub__usage_get_monthly" "mcp__account-hub__sf_get_my_opportunities" )
 fi
 
 # granola-sync lists Granola meetings, links same-day Gong calls, and appends the index CSV.

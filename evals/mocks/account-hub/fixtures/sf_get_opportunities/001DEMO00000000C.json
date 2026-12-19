@@ -1,0 +1,22 @@
+[
+ {
+  "Id": "006DEMO0000000C1",
+  "Name": "Brightline Logistics - Customs extraction to production",
+  "Type": "Upsell",
+  "StageName": "Proposal",
+  "Amount": 96000,
+  "CloseDate": "2027-01-31",
+  "ForecastCategory": "Best Case",
+  "Probability": 60,
+  "OwnerId": "005DEMO000000001",
+  "NextStep": "2026-12-15: pilot exit review on Jan 8",
+  "Description": "",
+  "AccountId": "001DEMO00000000C",
+  "Account": {
+   "Name": "Brightline Logistics"
+  },
+  "Owner": {
+   "Name": "Jordan Lee"
+  }
+ }
+]

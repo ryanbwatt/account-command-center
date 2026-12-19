@@ -1,0 +1,26 @@
+[
+ {
+  "Id": "003DEMO0000000B1",
+  "Name": "Dr. Lena Marsh",
+  "Title": "Chief Medical Information Officer (departed 2026-11-30)",
+  "Email": "lena.marsh@halcyon-health.example",
+  "LastActivityDate": "2026-11-20",
+  "role": "former champion"
+ },
+ {
+  "Id": "003DEMO0000000B2",
+  "Name": "Raj Patel",
+  "Title": "VP, Digital Health",
+  "Email": "raj.patel@halcyon-health.example",
+  "LastActivityDate": null,
+  "role": "new executive owner"
+ },
+ {
+  "Id": "003DEMO0000000B3",
+  "Name": "Tomás Reyes",
+  "Title": "Clinical Informatics Manager",
+  "Email": "tomas.reyes@halcyon-health.example",
+  "LastActivityDate": "2026-12-02",
+  "role": "day-to-day admin"
+ }
+]

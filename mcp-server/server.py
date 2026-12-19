@@ -580,6 +580,37 @@ def sf_get_contacts(account_id: str, limit: int = 20) -> list[dict]:
 
 
 @mcp.tool()
+def usage_get_monthly(account_id: str) -> dict:
+    """Monthly metered usage for an account, summed across its tenants: months[{month, metrics}].
+    Metrics are the sf_fields keys listed in config.local.json `usage_metrics`.
+    Commits come from the contract (see /account-audit), not from CRM allowance fields.
+    Returns available=false when no usage feed is mapped, so callers can say "not visible"."""
+    keys = _LOCAL.get("usage_metrics") or ["bandwidth_combined_gb", "average_storage_gb"]
+    try:
+        rel = lambda k: _f(k)[:-3] + "__r"
+        soql = (f"SELECT {rel('account_usage')}.{_f('month')}, {', '.join(_f(k) for k in keys)} "
+                f"FROM {_f('tenant_monthly_usage')} WHERE {rel('account_usage')}.{_f('account')} = '{account_id}'")
+        records = _sf_query(soql).get("records", [])
+    except Exception as e:  # unmapped field or object: report, don't guess
+        return {"account_id": account_id, "available": False, "reason": f"No usage feed: {e}"}
+    months: dict[str, dict] = {}
+    for r in records:
+        m = (r.get(rel("account_usage")) or {}).get(_f("month")) or ""
+        try:  # text field like "11/1/2026" -> "2026-11"
+            m = datetime.strptime(m, "%m/%d/%Y").strftime("%Y-%m")
+        except ValueError:
+            pass
+        bucket = months.setdefault(m, {k: 0.0 for k in keys})
+        for k in keys:
+            bucket[k] += float(r.get(_f(k)) or 0)
+    if not months:
+        return {"account_id": account_id, "available": False, "reason": "No usage rows for this account."}
+    return {"account_id": account_id, "available": True, "unit": "per sf_fields key",
+            "months": [{"month": m, "metrics": v} for m, v in sorted(months.items())],
+            "commit_per_month": None, "note": "Commit comes from the contract; see /account-audit."}
+
+
+@mcp.tool()
 def sf_get_my_opportunities(
     stage_filter: str = "",
     type_filter: list[str] | None = None,
