@@ -6,7 +6,6 @@
   "author": {"name": "Ryan Watt", "url": "https://github.com/ryanbwatt"},
   "homepage": "https://github.com/ryanbwatt/account-command-center",
   "repository": "https://github.com/ryanbwatt/account-command-center",
-  "license": "MIT",
   "keywords": ["customer-success", "account-management", "sales", "crm", "salesforce", "gong", "evals"],
   "skills": ["./.claude/skills/"]
 }
