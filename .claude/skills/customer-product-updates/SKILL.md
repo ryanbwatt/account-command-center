@@ -55,7 +55,7 @@ with an **active escalation, renewal negotiation, or outage thread** this week; 
 ## Step 4: Build each account's context
 
 For each account (`{paths.accounts_root}/<folder>/`, with the folder name from config):
-1. `Contracts/_active_contract_lines.csv`: what they own (events platform, video portal, captioning credits, player, AI avatar, …).
+1. `Contracts/_active_contract_lines.csv`: what they own (core platform, add-on modules, credit packs, integrations, …).
 2. `Notes/` (newest first) plus Gong (`gong_search_calls` + `gong_get_call_highlights`, see `docs/call-notes.md`): pain points, open asks, pilots, and who is engaged.
 3. Recent mail threads with the account's domain (`search_emails` with `from_addr`/`to_addr`): current issues and active people.
 4. `issues/_product-updates/<account-slug>.md`: the ledger of features already sent. **Skip anything in it.**
@@ -73,15 +73,15 @@ For each account (`{paths.accounts_root}/<folder>/`, with the folder name from c
 Include a feature only if it has:
 - **Operational fit:** it resolves or eases a documented pain point, open ask, or support thread. Name it in one clause ("this should cut down the login questions your team fields"), **or**
 - **Owned-product fit:** they actively use the product line and the change is visible to them (UI rebrand, login change), **or**
-- **Expansion fit:** it moves forward a pilot/POC or ties to an adjacent product we've discussed (e.g. conversational AI agents for an events customer). Use at most one expansion bullet, under "Worth a Look".
+- **Expansion fit:** it moves forward a pilot/POC or ties to an adjacent product we've discussed (e.g. a reporting add-on for a customer who exports data by hand today). Use at most one expansion bullet, under "Worth a Look".
 
 If nothing qualifies, skip the account and say why in the run summary.
 
-**Strategic solutions check (every account, every run).** If you keep a strategic-solutions playbook
-(path in `config.local.json` → `paths.solutions_playbook`, e.g. agentic learning / revenue solutions),
+**Focus solutions check (every account, every run).** If you keep a focus-solutions playbook
+(path in `config.local.json` → `paths.solutions_playbook`),
 score the account against its "Opportunity signals" section using the Step 4 context.
-- If a strong signal fires and a feature this week supports it (an AI avatar, conversational AI agents,
-  AI content tools, or events release), use the "Worth a Look" slot for it. Frame it in the
+- If a strong signal fires and a feature this week supports it (a new module, integration, or AI
+  feature), use the "Worth a Look" slot for it. Frame it in the
   buyer's language from the playbook, not the solution name, and close with the playbook's entry offer (a short demo
   video or a working session). It still counts as the one expansion bullet.
 - Never pitch two solutions in one email, and never pitch to an account that is skipped for an escalation or negotiation.
@@ -89,13 +89,13 @@ score the account against its "Opportunity signals" section using the Step 4 con
   per solution, and the buyer to reach (who isn't on the thread yet).
 
 **Bar is higher for prospects/negotiations.** An account mid-evaluation of a paid service (e.g. a customer
-weighing audio description vendors) needs a feature that changes *their* choice, not a general
-accessibility note. A generic accessibility/player note to such an account is a weak fit and tends to be
+comparing two analytics vendors) needs a feature that changes *their* choice, not a general
+release note. A generic UI note to such an account is a weak fit and tends to be
 deleted unsent. When in doubt, skip and list it under "Considered, not drafted" so the user can override.
 
 ## Step 6: Write and stage the draft
 
-Body HTML only (the script adds the font wrapper and signature): one `<div>` per line, `<div><br></div>` for blank lines, and real `<ul>`. Links are styled `color: rgb(0, 88, 104);` with `<u>`.
+Body HTML only (the script adds the font wrapper and signature): one `<div>` per line, `<div><br></div>` for blank lines, and real `<ul>`. Links are underlined with `<u>`.
 
 ```
 Hi <First> and <First>,
@@ -116,14 +116,14 @@ Thanks, and Happy Friday!
 - **No double offers:** one call to action per email.
 - **Open items, the user's voice:** when a bullet touches something the user is chasing (legal review, work
   order, budget approval), state the status as the user's action, not their blocker. Example rewrite: "I understand
-  the AI tools are still with your risk review" → "I'm still waiting to hear back on where our AI review got
-  caught up between legal teams, and will follow up accordingly."
+  the security questionnaire is still with your procurement team" → "I'm still waiting to hear back on the
+  security questionnaire, and will follow up with procurement this week."
 - **Cross-product reuse is fine** (the same player release can go to several accounts), but each bullet's
   "why it matters" clause must be account-specific.
-- Voice: see memory `user-email-style` and `feedback-enterprise-customer-email-formality`. Use full sentences, no fragments, no $ figures, and no internal names such as product-lead names or the internal wiki.
+- Voice: apply the learned lessons in `paths.draft_lessons_file` (written by `/learn-from-edits`). Use full sentences, no fragments, no $ figures, and no internal names such as product-lead names or the internal wiki.
 - Subject: `<Vendor> x <Short Name> | <Product> Updates: <top 1–2 features>`.
-- Recipients: To = the account's active contacts; internal teammates who own the topic (accessibility lead on an
-  accessibility tracker, SE on a QA env) go in To as well.
+- Recipients: To = the account's active contacts; internal teammates who own the topic (e.g. the SE on a
+  test-environment thread) go in To as well.
 - Stage: write to `$CLAUDE_JOB_DIR/tmp/<slug>_update.html` (or `issues/_product-updates/`), then run
   `scripts/stage_draft.sh new "<to,cc>" "<subject>" <file>`. It never sends. Call it **once per account**;
   Exchange sync can leave a second, single-recipient copy in Drafts. After staging, list the work
@@ -133,7 +133,7 @@ Thanks, and Happy Friday!
 ## Step 7: Run summary
 
 Write `issues/_product-updates/<YYYY-MM-DD>.md`: drafted accounts (recipients and features), skipped
-accounts (with the reason), "considered, not drafted", the **strategic-solutions fit table** (account, verdict, signal,
+accounts (with the reason), "considered, not drafted", the **focus-solutions fit table** (account, verdict, signal,
 buyer to reach, next move), learnings applied from last week, duplicate drafts
 to delete, and features with no KB link found. Save each draft body as
 `issues/_product-updates/<YYYY-MM-DD>_<slug>_update.html` so next week's diff has a baseline.

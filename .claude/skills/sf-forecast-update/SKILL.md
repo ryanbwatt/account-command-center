@@ -34,7 +34,7 @@ For each opportunity the user wants to update, ask for the new values. Fields th
 
 | Field | Salesforce field name | Valid values / format |
 |---|---|---|
-| Stage | StageName | Your org's stage picklist values (Setup → Object Manager → Opportunity → Stage). Salesforce defaults: Prospecting / Qualification / Needs Analysis / Value Proposition / Proposal/Price Quote / Negotiation/Review / Closed Won / Closed Lost. Orgs often use a separate stage set per opportunity type (new business, renewal, at-risk); read the current stage from the record and offer only values from the same set. Stages are only set in SF; quotes live in the quoting tool (e.g. DealHub) |
+| Stage | StageName | Your org's stage picklist values (Setup → Object Manager → Opportunity → Stage). Salesforce defaults: Prospecting / Qualification / Needs Analysis / Value Proposition / Proposal/Price Quote / Negotiation/Review / Closed Won / Closed Lost. Orgs often use a separate stage set per opportunity type (new business, renewal, at-risk); read the current stage from the record and offer only values from the same set. Stages are only set in SF; if quotes live in a separate quoting tool, change them there |
 | Close Date | CloseDate | YYYY-MM-DD |
 | Forecast Category | ForecastCategory | Pipeline / Best Case / Commit / Closed |
 | Probability | Probability | 0–100 |

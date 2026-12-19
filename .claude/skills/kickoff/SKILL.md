@@ -44,8 +44,8 @@ business days.
 
 ## 3. Act on approvals
 
-- Before drafting, apply your draft-vs-sent lessons memory (`feedback-draft-vs-sent-lessons.md`)
-  if you keep one.
+- Before drafting, apply the learned lessons in `paths.draft_lessons_file` (written by
+  `/learn-from-edits`) if it exists.
 - Bumps go in-thread: `$CC_DIR/scripts/stage_draft.sh reply <mail_id> body.html`. Use
   `new` only when no thread exists. **Stage only, never send.** Keep bumps to 1–3 sentences
   with one direct ask ("can you…") and a date.

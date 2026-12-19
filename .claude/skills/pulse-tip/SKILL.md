@@ -22,11 +22,11 @@ changes anywhere.
 ## 1. Read the pulse (per account, read-only)
 
 1. Account fields, via a narrow query (`sf_get_account` returns hundreds of fields; don't use it here):
-   `sf data query -o {sf_username} -q "SELECT Name, {sf_fields.usage_status}, {sf_fields.caption_credits_remaining},
+   `sf data query -o {sf_username} -q "SELECT Name, {sf_fields.usage_status}, {sf_fields.credits_remaining},
    {sf_fields.active_products}, {sf_fields.closest_renewal_date}, {sf_fields.total_active_rr} FROM Account WHERE Id = '<id>'" --json`
    (`{…}` values from `config.local.json`). The usage-status field is stale; use it as a hint only.
 2. Usage vs commit: follow `.claude/skills/account-audit/SKILL.md` steps 1–3 exactly
-   (contract CSV + the monthly-usage object `sf_fields.pid_monthly_usage`), bandwidth and storage only. Keep the projected
+   (contract CSV + the monthly-usage object `sf_fields.tenant_monthly_usage`), SF-synced pools only. Keep the projected
    utilization and the trend numbers.
 3. What they said (per `docs/call-notes.md`): `gong_search_calls(account_name=<account>, days_back=60)`
    → `gong_get_call_highlights` for pains, requests, complaints; plus recent `{paths.accounts_root}/<account>/Notes/`.
@@ -40,13 +40,13 @@ Take the first that applies:
 
 1. **A pain they told the user about** on a call in the last 60 days that a platform feature or
    setting addresses.
-2. **Heading for overage**: projected utilization 90–120% on bandwidth or storage. Tip = how to
-   trim whichever pool drives it (storage: delete unused flavors, archive old entries, retention
-   settings; bandwidth: flavor/delivery settings, autoplay off). Never mention charges in the tip.
+2. **Heading for overage**: projected utilization 90–120% on a metered pool. Tip = how to
+   trim whichever pool drives it (storage: archive or delete unused data, retention settings;
+   consumption credits or API calls: caching, batching, usage limits per team). Never mention charges in the tip.
    **Over 120% is a commercial conversation, not a tip:** list it under "Needs you" with the
-   /account-audit sizing (projected GB, new pool at 80%, renewal timing) and draft nothing.
-3. **Paid but unused**: captioning credits left, or a licensed product with no usage.
-4. **Low adoption of something they already own** (for example captions, chapters, analytics).
+   /account-audit sizing (projected usage, new pool at 80%, renewal timing) and draft nothing.
+3. **Paid but unused**: prepaid credits left, or a licensed product with no usage.
+4. **Low adoption of something they already own** (for example SSO, automations, analytics).
 
 **Churn trigger** (projected utilization < 50%, trend down > 25%, a paid line at zero, or an
 open escalation in JIRA): **do not draft a tip.** Put the account under "Needs you" in the
@@ -61,14 +61,14 @@ result clearly fits, skip the account; never invent or guess a link.
 
 ## 4. Pick the recipient
 
-`sf_get_contacts(account_id)`. Prefer the day-to-day platform owner (admin, video/content lead,
-L&D tech) over executives. Cross-check with the most recent Gong call parties from that company.
+`sf_get_contacts(account_id)`. Prefer the day-to-day platform owner (admin, ops lead,
+team lead) over executives. Cross-check with the most recent Gong call parties from that company.
 The address **must** be on an SF contact for this account and on the customer's own domain.
 No confident match → skip and list under "Needs you".
 
 ## 5. Write the draft
 
-The user's voice (memory file `user-email-style.md` under `paths.claude_config_dir`, if present):
+The user's voice (learned lessons in `paths.draft_lessons_file`, if present):
 
 - Subject: `Quick tip: <what they get>` (sentence case, ≤ 8 words)
 - `Hi <First>,` then 3–4 short sentences: what you noticed (one concrete fact: their number or

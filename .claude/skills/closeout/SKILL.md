@@ -24,7 +24,7 @@ Show one numbered list (to-dos, then follow-ups to add) and get one go-ahead.
 ## 2. Do each to-do now
 
 Use the existing skills and tools: emails via `$CC_DIR/scripts/stage_draft.sh` (after applying
-your draft-vs-sent lessons memory if you keep one; stage only, never send), SF via the
+the lessons in `paths.draft_lessons_file` if it exists; stage only, never send), SF via the
 `account-hub` MCP, `/account-audit`, `/value-id`, `/post-call`, `/sf-forecast-update`, etc.
 
 **Can't do it?** Build the way to do it going forward:

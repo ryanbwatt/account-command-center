@@ -13,10 +13,10 @@ def setup(owner=ME):
     calls.clear()
     server._SF_OWNER_ID = ME
     server._SF_TARGET_ORG = "me@example.com"
-    server.F["dealhub_quote_id"] = "DH_Quote__c"
+    server.F["quote_id"] = "Quote_Id__c"
     server._SF_AUDIT_LOG = Path(tempfile.mkdtemp()) / "audit.log"
     rec = {"Id": "006X", "Name": "Test Opp", "OwnerId": owner, "StageName": "Prospecting",
-           "Amount": 1200.0, "Probability": 10, "DH_Quote__c": None}
+           "Amount": 1200.0, "Probability": 10, "Quote_Id__c": None}
 
     def fake_run(args):
         calls.append(args)

@@ -24,7 +24,7 @@ Paths: `E={paths.accounts_root}` (from `config.local.json`), index `E/_Archive/G
 3. For each new meeting, call `mcp__granola__get_meetings` with **one id per call**. A single-id
    call returns every screenshot description; a batched call cuts them off after five.
 4. **Pick the folder.** Match the title and summary content to an existing `E/<Account>/` folder
-   name. Customer names and PIDs are the strongest signal. Granola lists only the user as participant,
+   name. Customer names and tenant IDs are the strongest signal. Granola lists only the user as participant,
    so don't rely on attendees. Internal meetings, 1:1s, trainings, and role-plays with no single
    customer go to `E/_Archive/Granola/`, account `_archive`. Never create a new account folder.
    If it's ambiguous, use `_archive` and say so in the run output.
