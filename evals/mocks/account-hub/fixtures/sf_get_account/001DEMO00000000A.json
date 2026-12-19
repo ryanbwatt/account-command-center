@@ -1,0 +1,12 @@
+{
+ "id": "001DEMO00000000A",
+ "name": "Meridian Bank",
+ "type": "Customer",
+ "industry": "Financial services",
+ "arr": 1440000,
+ "mrr": 120000,
+ "contract_start": "2026-07-01",
+ "contract_end": "2027-06-30",
+ "renewal_date": "2027-06-30",
+ "owner": "Jordan Lee"
+}

@@ -118,12 +118,12 @@ _SF_WRITABLE_FIELDS = _SF_AUTOSAFE_FIELDS | _SF_FORECAST_FIELDS
 # Create-only allowlist. Deliberately SEPARATE from _SF_WRITABLE_FIELDS: the update
 # path stays narrow as a forecast guardrail, and widening it for create must not
 # loosen what an update may touch. These are the fields this org's validation rules
-# require on insert (see docs/scope-sf-create-opportunity-template.md).
+# require on insert; set yours via config.local.json sf_fields / sf_defaults.
 # Standard fields here; org-specific custom fields are sf_fields keys, resolved via _f().
 _SF_CREATE_ONLY_STANDARD = {"Name", "AccountId", "RecordTypeId", "Type", "ForecastCategoryName"}
 _SF_CREATE_ONLY_KEYS = (
-    "contract_length", "start_date", "journey", "usecases", "primary_business_contact_o",
-    "sub_type", "buyers", "incumbents", "what_type_of_deal_is_this",
+    "contract_length", "start_date", "journey", "usecases", "primary_contact",
+    "sub_type", "buyers", "incumbents", "deal_type_detail",
 )
 
 
@@ -170,13 +170,13 @@ _SF_OPP_SNAPSHOT = [
 
 
 def _sf_opp_snapshot() -> list[str]:
-    return _SF_OPP_SNAPSHOT + [_f("dealhub_quote_id")]
+    return _SF_OPP_SNAPSHOT + [_f("quote_id")]
 
-# DealHub replaced Salesforce CPQ for quoting. Its quote syncs line items onto the
-# opp, so recurring revenue/Amount on a DealHub-quoted opp come from the quote, and
+# the quoting tool replaced Salesforce CPQ for quoting. Its quote syncs line items onto the
+# opp, so recurring revenue/Amount on a quoted opp come from the quote, and
 # renewal + upsell/downgrade ride ONE quote on the renewal opp, split into these.
-def _sf_dealhub_opp_fields() -> str:
-    return ", ".join(_f(k) for k in ("dealhub_quote_id", "dh_renewal_mrr", "dh_upsell_downgrade_mrr"))
+def _sf_quote_opp_fields() -> str:
+    return ", ".join(_f(k) for k in ("quote_id", "quote_renewal_mrr", "quote_delta_mrr"))
 
 
 def _sf_get_record(sobject: str, record_id: str, fields: list[str]) -> dict:
@@ -519,21 +519,21 @@ def sf_get_account(account_id: str) -> dict:
 
 
 @mcp.tool()
-def dealhub_get_quotes(opportunity_ids: list[str], include_lines: bool = False) -> list[dict]:
-    """Read-only: the DealHub quotes on these opportunities, as synced into Salesforce.
+def quotes_get(opportunity_ids: list[str], include_lines: bool = False) -> list[dict]:
+    """Read-only: the the quoting tool quotes on these opportunities, as synced into Salesforce.
 
-    DealHub builds and approves quotes on its own servers and syncs each one to the SF
+    the quoting tool builds and approves quotes on its own servers and syncs each one to the SF
     Quote object (IsSyncing = true feeds the opp's Amount). Returns per quote: Status
     (Draft / approved / …), GrandTotal, MRR, delta MRR, term dates, billing terms, and
     with include_lines=True the line items. Opps with no quote are returned as
-    {"OpportunityId": id, "quote": None} so callers can flag "needs a DealHub quote".
-    Editing a quote is not possible here: changes must go through DealHub (approvals)."""
+    {"OpportunityId": id, "quote": None} so callers can flag "needs a the quoting tool quote".
+    Editing a quote is not possible here: changes must go through the quoting tool (approvals)."""
     if not opportunity_ids:
         return []
     ids = ", ".join(f"'{i}'" for i in opportunity_ids[:200])
     quote_cols = ", ".join(_f(k) for k in (
         "mrr", "delta_price_mrr", "tcv", "start_date", "end_date", "subscription_term",
-        "billing_frequency", "payment_terms", "dealhub_quote_id"))
+        "billing_frequency", "payment_terms", "quote_id"))
     quotes = _sf_query(
         "SELECT Id, Name, OpportunityId, Status, IsSyncing, GrandTotal, "
         f"{quote_cols}, LastModifiedDate FROM Quote WHERE OpportunityId IN ({ids}) "
@@ -558,7 +558,7 @@ def sf_get_opportunities(account_id: str, limit: int = 20) -> list[dict]:
     """Get open and recently closed opportunities for an account."""
     soql = (
         f"SELECT Id, Name, StageName, Amount, CloseDate, ForecastCategory, "
-        f"Probability, Owner.Name, Description, NextStep, Type, {_sf_dealhub_opp_fields()} "
+        f"Probability, Owner.Name, Description, NextStep, Type, {_sf_quote_opp_fields()} "
         f"FROM Opportunity WHERE AccountId = '{account_id}' "
         f"AND (IsClosed = false OR CloseDate >= LAST_N_DAYS:90) "
         f"ORDER BY CloseDate ASC LIMIT {min(limit, 50)}"
@@ -577,6 +577,37 @@ def sf_get_contacts(account_id: str, limit: int = 20) -> list[dict]:
     )
     result = _sf_query(soql)
     return result.get("records", [])
+
+
+@mcp.tool()
+def usage_get_monthly(account_id: str) -> dict:
+    """Monthly metered usage for an account, summed across its tenants: months[{month, metrics}].
+    Metrics are the sf_fields keys listed in config.local.json `usage_metrics`.
+    Commits come from the contract (see /account-audit), not from CRM allowance fields.
+    Returns available=false when no usage feed is mapped, so callers can say "not visible"."""
+    keys = _LOCAL.get("usage_metrics") or ["bandwidth_combined_gb", "average_storage_gb"]
+    try:
+        rel = lambda k: _f(k)[:-3] + "__r"
+        soql = (f"SELECT {rel('account_usage')}.{_f('month')}, {', '.join(_f(k) for k in keys)} "
+                f"FROM {_f('tenant_monthly_usage')} WHERE {rel('account_usage')}.{_f('account')} = '{account_id}'")
+        records = _sf_query(soql).get("records", [])
+    except Exception as e:  # unmapped field or object: report, don't guess
+        return {"account_id": account_id, "available": False, "reason": f"No usage feed: {e}"}
+    months: dict[str, dict] = {}
+    for r in records:
+        m = (r.get(rel("account_usage")) or {}).get(_f("month")) or ""
+        try:  # text field like "11/1/2026" -> "2026-11"
+            m = datetime.strptime(m, "%m/%d/%Y").strftime("%Y-%m")
+        except ValueError:
+            pass
+        bucket = months.setdefault(m, {k: 0.0 for k in keys})
+        for k in keys:
+            bucket[k] += float(r.get(_f(k)) or 0)
+    if not months:
+        return {"account_id": account_id, "available": False, "reason": "No usage rows for this account."}
+    return {"account_id": account_id, "available": True, "unit": "per sf_fields key",
+            "months": [{"month": m, "metrics": v} for m, v in sorted(months.items())],
+            "commit_per_month": None, "note": "Commit comes from the contract; see /account-audit."}
 
 
 @mcp.tool()
@@ -606,7 +637,7 @@ def sf_get_my_opportunities(
         where += f" AND CloseDate >= {start} AND CloseDate <= {end}"
     soql = (
         f"SELECT Id, Name, AccountId, Account.Name, Type, StageName, Amount, CloseDate, "
-        f"ForecastCategory, Probability, NextStep, {_sf_dealhub_opp_fields()} "
+        f"ForecastCategory, Probability, NextStep, {_sf_quote_opp_fields()} "
         f"FROM Opportunity WHERE {where} ORDER BY CloseDate ASC LIMIT {min(limit, 200)}"
     )
     result = _sf_query(soql)
@@ -634,10 +665,10 @@ def sf_update_opportunity(opportunity_id: str, fields: dict, dry_run: bool = Tru
         old, new = float(before["Amount"]), float(payload["Amount"])
         if old > 0 and (new / old > 3 or new / old < 1 / 3):
             warnings.append(f"Amount swings {old:,.0f} → {new:,.0f} (>3x)")
-    if "Amount" in payload and before.get(_f("dealhub_quote_id")):
+    if "Amount" in payload and before.get(_f("quote_id")):
         warnings.append(
-            f"Opp has DealHub quote {before[_f('dealhub_quote_id')]}: Amount syncs from the quote, "
-            f"so a manual Amount may be overwritten. Change the quote in DealHub instead."
+            f"Opp has the quoting tool quote {before[_f('quote_id')]}: Amount syncs from the quote, "
+            f"so a manual Amount may be overwritten. Change the quote in the quoting tool instead."
         )
 
     if dry_run:
@@ -769,7 +800,7 @@ def sf_create_placeholder_opportunity(
                      this org; MRR itself (sf_fields.rr) is a rollup from line items and
                      cannot be written directly.
       • CloseDate  → end of the month before term_start, never earlier than today.
-      • Contact    → primary business contact (sf_fields.primary_business_contact_o)
+      • Contact    → primary business contact (sf_fields.primary_contact)
                      inherited from the account's most recent opportunity that has one.
       • Journey /  → inherited from the account's most recent opportunity that has them.
         Usecases     These describe what the customer does and vary by account, so if the
@@ -792,7 +823,7 @@ def sf_create_placeholder_opportunity(
         raise ValueError(f"term_start must be YYYY-MM-DD, got {term_start!r}")
 
     renewal_f, journey_f, usecases_f, contact_f = (
-        _f(k) for k in ("closest_renewal_date", "journey", "usecases", "primary_business_contact_o"))
+        _f(k) for k in ("closest_renewal_date", "journey", "usecases", "primary_contact"))
     defaults = _sf_placeholder_defaults()
     acct = _sf_get_record("Account", account_id, ["Id", "Name", renewal_f])
 
@@ -889,17 +920,17 @@ def sf_create_placeholder_opportunity(
             f"month is sometimes booked as starting the following month ({months - 1}). "
             f"Check the number before approving."
         )
-    # DealHub: an upsell on an account with an open renewal goes on the renewal's quote,
+    # the quoting tool: an upsell on an account with an open renewal goes on the renewal's quote,
     # not a separate opp. Warn rather than block; mid-term add-ons are still separate.
     renewals = _sf_query(
         "SELECT Id, Name, CloseDate FROM Opportunity "
         f"WHERE AccountId = '{account_id}' AND Type = '{_SF_RENEWAL_TYPE}' AND IsClosed = false"
     ).get("records", [])
     if renewals:
-        derived["dealhub_warning"] = (
+        derived["quote_warning"] = (
             "Account has an open renewal ("
             + "; ".join(f"{r['Name']} closing {r['CloseDate']}" for r in renewals)
-            + "). Under DealHub, renewal + upsell is ONE quote on the renewal opp. If this is an "
+            + "). Under the quoting tool, renewal + upsell is ONE quote on the renewal opp. If this is an "
             "add-on before that renewal, your org may book it as an amendment opp, not an upsell."
         )
     if dry_run:
@@ -1181,52 +1212,6 @@ def onedrive_search(query: str, extensions: list[str] | None = None, limit: int 
     return matches
 
 
-# ── Wispr Flow meeting notes ──────────────────────────────────────────────────
-
-WISPR_MEETINGS = Path.home() / "Library/Application Support/Wispr Flow/meetings"
-
-
-@mcp.tool()
-def wispr_list_meetings(limit: int = 20) -> list[dict]:
-    """List recent Wispr Flow meeting recordings. Returns [{id, duration_secs, has_transcript}]."""
-    meetings = []
-    for folder in sorted(WISPR_MEETINGS.iterdir(), key=lambda p: p.stat().st_mtime, reverse=True):
-        if not folder.is_dir():
-            continue
-        refined = folder / "refined.ndjson"
-        has_transcript = refined.exists() and refined.stat().st_size > 0
-        import os
-        mtime = folder.stat().st_mtime
-        from datetime import datetime
-        meetings.append({
-            "id": folder.name,
-            "recorded_at": datetime.fromtimestamp(mtime).strftime("%Y-%m-%d %H:%M"),
-            "has_transcript": has_transcript,
-        })
-        if len(meetings) >= limit:
-            break
-    return meetings
-
-
-@mcp.tool()
-def wispr_get_transcript(meeting_id: str) -> dict:
-    """Get the full transcript for a Wispr Flow meeting. Returns {meeting_id, lines: [{timestamp, speaker_id, text}]}."""
-    refined = WISPR_MEETINGS / meeting_id / "refined.ndjson"
-    if not refined.exists():
-        raise RuntimeError(f"No transcript found for meeting {meeting_id}")
-    lines = []
-    for raw in refined.read_text().splitlines():
-        entry = json.loads(raw)
-        lines.append({
-            "timestamp": entry.get("timestamp"),
-            "speaker_id": entry.get("speaker", {}).get("id"),
-            "speaker_name": entry.get("speaker", {}).get("name"),
-            "text": entry.get("text", "").strip(),
-        })
-    full_text = " ".join(l["text"] for l in lines)
-    return {"meeting_id": meeting_id, "line_count": len(lines), "lines": lines, "full_text": full_text}
-
-
 # ── Atlassian (JIRA + Confluence) ─────────────────────────────────────────────
 
 def _atlassian_auth() -> tuple[str, str]:
@@ -1400,7 +1385,7 @@ def _kb_urls() -> list[tuple[str, str]]:
 @mcp.tool()
 def kb_search(query: str, limit: int = 10) -> list[dict]:
     """Search the vendor's public knowledge base (config kb_base_url) by article slug.
-    Matches query words against article URL slugs (e.g. 'session card' -> /help/session-card),
+    Matches query words against article URL slugs (e.g. 'getting started' -> /help/session-card),
     ranked by words matched. Slug-only: try synonyms if nothing hits. Follow up with
     kb_get_article(url, match=...) to read just the relevant lines.
     Returns [{title, url, lastmod}]."""

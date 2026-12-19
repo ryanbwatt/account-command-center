@@ -1,0 +1,22 @@
+[
+ {
+  "Id": "006DEMO0000000D1",
+  "Name": "Fernway University - Renewal FY27",
+  "Type": "Renewal",
+  "StageName": "Discovery",
+  "Amount": 180000,
+  "CloseDate": "2027-05-31",
+  "ForecastCategory": "Pipeline",
+  "Probability": 40,
+  "OwnerId": "005DEMO000000001",
+  "NextStep": "",
+  "Description": "2,000 assistant seats for faculty and staff",
+  "AccountId": "001DEMO00000000D",
+  "Account": {
+   "Name": "Fernway University"
+  },
+  "Owner": {
+   "Name": "Jordan Lee"
+  }
+ }
+]

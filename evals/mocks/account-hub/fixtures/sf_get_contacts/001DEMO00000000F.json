@@ -1,0 +1,18 @@
+[
+ {
+  "Id": "003DEMO0000000F1",
+  "Name": "Elena Vasquez",
+  "Title": "Chief Innovation Officer",
+  "Email": "elena.vasquez@quillon.example",
+  "LastActivityDate": "2026-12-12",
+  "role": "executive sponsor"
+ },
+ {
+  "Id": "003DEMO0000000F2",
+  "Name": "Ben Adler",
+  "Title": "Knowledge Management Lead",
+  "Email": "ben.adler@quillon.example",
+  "LastActivityDate": "2026-12-17",
+  "role": "day-to-day owner"
+ }
+]

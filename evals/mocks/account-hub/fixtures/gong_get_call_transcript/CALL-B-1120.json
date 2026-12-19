@@ -1,0 +1,17 @@
+{
+ "id": "CALL-B-1120",
+ "title": "Halcyon Health monthly sync",
+ "date": "2026-11-20T17:00:00Z",
+ "duration_mins": 30,
+ "parties": [
+  "lena.marsh@halcyon-health.example",
+  "tomas.reyes@halcyon-health.example",
+  "jordan.lee@vendor.example"
+ ],
+ "brief": "Lena announced she is leaving Halcyon on Nov 30. Raj Patel (VP Digital Health) inherits the program. Rollout beyond two hospitals is on hold.",
+ "key_points": "1. Lena leaves Nov 30; Raj Patel takes over the AI program.\n2. Expansion to the remaining 7 hospitals is on hold until the budget committee sees ROI.\n3. Tomás: Raj is skeptical of paying per credit when only two sites are live.\n4. EHR integration latency (ticket HAL-88) is the main clinician complaint.",
+ "highlights_next_steps": "- Lena: intro Jordan to Raj before she leaves (not yet done)\n- Jordan: one-page ROI summary for the budget committee\n- Tomás: share clinician survey results",
+ "url": "https://calls.example/CALL-B-1120",
+ "account": "Halcyon Health",
+ "transcript_available": false
+}

@@ -1,0 +1,16 @@
+{
+ "id": "CALL-F-1212",
+ "title": "Quillon Legal onboarding week 8",
+ "date": "2026-12-12T18:00:00Z",
+ "duration_mins": 45,
+ "parties": [
+  "elena.vasquez@quillon.example",
+  "ben.adler@quillon.example",
+  "jordan.lee@vendor.example"
+ ],
+ "brief": "Clause extraction at 91% recall vs 95% acceptance bar. Ben needs access to the eval harness to add their own gold contracts. Elena interested in deposition summaries for litigation group.",
+ "key_points": "1. Recall 91% on 200-contract gold set; misses are mostly indemnification carve-outs.\n2. Ben wants to run the eval harness himself (ticket QUI-7).\n3. Elena: litigation partners asked about deposition summaries; wants a demo in Q1.\n4. Only 74 of 250 seats active; training sessions for associates scheduled in January.",
+ "highlights_next_steps": "- Jordan: get Ben eval-harness access (QUI-7)\n- Jordan: deposition summary demo plan for Q1\n- Ben: January associate training schedule",
+ "url": "https://calls.example/CALL-F-1212",
+ "account": "Quillon Legal"
+}

@@ -1,16 +1,16 @@
 ---
 name: value-story
-description: Quarterly customer value story. 3 core slides showing how the video platform helped the customer's business Stabilize, Compete and Grow, in money saved and money made. Adapts per account by industry, internal vs. external audience, live vs. VOD, and AI use. Blends what the customer says they value with what we want them to see. Not contract utilization. Use for "/value-story <customer>", "quarterly value story", "value slides for <customer>", "how are we helping <customer>'s business".
+description: Quarterly customer value story. 3 core slides showing how your platform helped the customer's business Stabilize, Compete and Grow, in money saved and money made. Adapts per account by industry, internal vs. external audience, usage mode, and AI use. Blends what the customer says they value with what we want them to see. Not contract utilization. Use for "/value-story <customer>", "quarterly value story", "value slides for <customer>", "how are we helping <customer>'s business".
 argument-hint: "<customer> [quarter, default = last complete quarter]"
 ---
 
 # Value Story (`/value-story <customer> [quarter]`)
 
-One question: **how did the video platform help this business stabilize, compete and grow this quarter?** Answered in the
+One question: **how did your platform help this business stabilize, compete and grow this quarter?** Answered in the
 customer's own priorities, with money saved and money made. Run once a quarter per account. Read-only on every system.
 
 Not this skill: commit vs. use, overages, rightsizing → `/account-audit`. Trailing-12 usage ROI and untapped
-entitlements → `/value-id`. Full QBR agenda → `/business-review`. Forward-looking deal case → `/vbf`.
+entitlements → `/value-id`. Full QBR agenda → `/business-review`.
 **Never put contract utilization, commits, MRR, spend or ROI multiples on these slides.**
 
 ## Rules
@@ -30,8 +30,8 @@ entitlements → `/value-id`. Full QBR agenda → `/business-review`. Forward-lo
 ## 1. Profile the account
 
 Use `value_map.md` to set the profile, which picks the levers and the language:
-**industry** · **audience** (internal / external / both) · **modality** (live / VOD / both) · **AI** (on / off, and which:
-captions, translation, dubbing, AI content tools, agents, avatars) · **buyer persona** (who reads this: CLO, CMO, CIO, comms, compliance).
+**industry** · **audience** (internal / external / both) · **usage mode** (live / self-serve / both) · **AI** (on / off, and
+which AI features or agents they use) · **buyer persona** (who reads this: CLO, CMO, CIO, comms, compliance).
 
 Set it from the SF account (industry, products), contract lines (`<accounts_root>/<Account>/Contracts/_active_contract_lines.csv`),
 and the last story file if one exists. **If a prior `issues/<account>/value-story_*.json` exists, load it.** The profile carries
@@ -43,11 +43,11 @@ forward, and this quarter's slide shows the change ("2nd quarter running", "up f
    Granola (`search_meetings` participant/keyword, then `get_meetings`). Also filed `<accounts_root>/<Account>/Notes/` and SF opp
    descriptions / Next Steps (`sf_get_opportunities`). Pull exact quotes on goals, pains, wins and exec priorities.
    For enterprise accounts, add the latest 10-K / Account IQ themes (via `/account-brief`).
-2. **What happened**: usage for the quarter (`/account-report` method or `Usage & Reports/` workbooks). Count events run,
-   live hours, views, caption minutes and languages, and AI features used. Add support cases or incidents (SF cases,
+2. **What happened**: usage for the quarter (`Usage & Reports/` workbooks, or the `/account-audit` usage query). Count
+   active users, sessions, key workflows run, content or records created, and AI features used. Add support cases or incidents (SF cases,
    `jira_search` text~"<account>"). Note any launch, migration or consolidation delivered in the quarter.
-3. **What we want them to see**: agentic solutions you sell (agentic learning solutions for learning/enablement,
-   agentic revenue solutions for marketing/pipeline). Add roadmap items that match their priorities (`/customer-product-updates` log) and
+3. **What we want them to see**: the focus solutions in your playbook (`paths.solutions_playbook`), if you keep
+   one. Add roadmap items that match their priorities (`/customer-product-updates` log) and
    the reference/case-study ask if health is good.
 4. **Data-warehouse ask** (the data source of truth, if you have a data warehouse assistant). Write
    `issues/<account>/value-story_data-ask_<Q>.md` using the template below and ask the user to paste it into the assistant.
@@ -55,12 +55,12 @@ forward, and this quarter's slide shows the change ("2nd quarter running", "up f
    On a conflict, list both and ask.
 
    ```
-   Account: <SF account name> (SF Id <id>), partner IDs <list>. Period: <quarter start>–<end>, plus the same quarter last year.
+   Account: <SF account name> (SF Id <id>), tenant IDs <list>. Period: <quarter start>–<end>, plus the same quarter last year.
    For a customer value story (not contract utilization), give me, with SQL and citations:
-   1. Quarterly trend: plays/views, unique viewers, live events + live viewing hours, entries created, caption/translation minutes by service and language.
-   2. AI usage: which AI features were used (captions, translation, dubbing, AI content tools, agents/avatars), volume, first-use date.
+   1. Quarterly trend: active users, sessions, key workflows run, content or records created, metered usage by pool.
+   2. AI usage: which AI features or agents were used, volume, first-use date.
    3. Gong/SF evidence of business outcomes this quarter: quotes on savings, revenue, pipeline, compliance, time saved, tools replaced.
-   4. Support: cases opened/closed, P1 incidents, uptime of their largest live events.
+   4. Support: cases opened/closed, P1 incidents, uptime during their peak-usage periods.
    5. Anything you see as valuable for this customer that I didn't ask for, ranked, with evidence.
    ```
 
@@ -80,9 +80,10 @@ about most. Each row:
 Then write:
 - `headline`: one sentence in their language that names the biggest outcome. Not "the vendor delivered value".
 - `pillars`: one line each (≤90 chars) for Stabilize, Compete and Grow. `featured` is an optional 4th block, usually AI.
-- `stat`: one non-$ proof point (e.g. "14 languages", "99.99% event uptime").
-- `next`: ≤3 "Label: text" plays for next quarter, each tied to a stated priority. One can be agentic (learning or revenue agents).
-- `audiences`: which cover chips apply (Customers / Employees / Learners / Audiences).
+- `stat`: one non-$ proof point (e.g. "14 countries live", "99.99% uptime").
+- `next`: ≤3 "Label: text" plays for next quarter, each tied to a stated priority. One can be a focus solution.
+- `audiences`: which audience labels apply (e.g. Customers / Employees / Partners). With a template, these keep the
+  cover chips named `Chip <label>`.
 - `notes`: speaker notes per slide with sources and anything to validate before presenting.
 
 Save to `issues/<account>/value-story_<YYYY-Qn>.json` (shape: docstring of `scripts/build_story_pptx.py`).

@@ -1,0 +1,74 @@
+{
+ "account_id": "001DEMO00000000A",
+ "available": true,
+ "unit": "credits",
+ "commit_per_month": 1000000,
+ "rate_limit_events_30d": 1840,
+ "seats": {
+  "licensed": 1000,
+  "active_30d": 812
+ },
+ "use_cases": [
+  {
+   "name": "KYC document review",
+   "stage": "production",
+   "sponsor": "Priya Natarajan"
+  },
+  {
+   "name": "Contact-center call summaries",
+   "stage": "production",
+   "sponsor": "Priya Natarajan"
+  },
+  {
+   "name": "Fraud ops investigation agent",
+   "stage": "pilot",
+   "sponsor": "Wen Li"
+  }
+ ],
+ "months": [
+  {
+   "month": "2026-07",
+   "used": 780000,
+   "by_use_case": {
+    "KYC document review": 470000,
+    "Contact-center call summaries": 310000
+   }
+  },
+  {
+   "month": "2026-08",
+   "used": 860000,
+   "by_use_case": {
+    "KYC document review": 500000,
+    "Contact-center call summaries": 340000,
+    "Fraud ops investigation agent": 20000
+   }
+  },
+  {
+   "month": "2026-09",
+   "used": 970000,
+   "by_use_case": {
+    "KYC document review": 540000,
+    "Contact-center call summaries": 370000,
+    "Fraud ops investigation agent": 60000
+   }
+  },
+  {
+   "month": "2026-10",
+   "used": 1080000,
+   "by_use_case": {
+    "KYC document review": 580000,
+    "Contact-center call summaries": 400000,
+    "Fraud ops investigation agent": 100000
+   }
+  },
+  {
+   "month": "2026-11",
+   "used": 1210000,
+   "by_use_case": {
+    "KYC document review": 620000,
+    "Contact-center call summaries": 430000,
+    "Fraud ops investigation agent": 160000
+   }
+  }
+ ]
+}

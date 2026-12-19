@@ -1,0 +1,65 @@
+{
+ "account_id": "001DEMO00000000B",
+ "available": true,
+ "unit": "credits",
+ "commit_per_month": 500000,
+ "rate_limit_events_30d": 0,
+ "seats": {
+  "licensed": 400,
+  "active_30d": 118
+ },
+ "use_cases": [
+  {
+   "name": "Clinical note summarization",
+   "stage": "production",
+   "sponsor": "Dr. Lena Marsh",
+   "note": "live at 2 of 9 hospitals"
+  },
+  {
+   "name": "Prior-authorization letters",
+   "stage": "pilot",
+   "sponsor": "Dr. Lena Marsh",
+   "note": "paused in legal review since 2026-09"
+  }
+ ],
+ "months": [
+  {
+   "month": "2026-07",
+   "used": 215000,
+   "by_use_case": {
+    "Clinical note summarization": 190000,
+    "Prior-authorization letters": 25000
+   }
+  },
+  {
+   "month": "2026-08",
+   "used": 208000,
+   "by_use_case": {
+    "Clinical note summarization": 196000,
+    "Prior-authorization letters": 12000
+   }
+  },
+  {
+   "month": "2026-09",
+   "used": 201000,
+   "by_use_case": {
+    "Clinical note summarization": 199000,
+    "Prior-authorization letters": 2000
+   }
+  },
+  {
+   "month": "2026-10",
+   "used": 196000,
+   "by_use_case": {
+    "Clinical note summarization": 196000
+   }
+  },
+  {
+   "month": "2026-11",
+   "used": 188000,
+   "by_use_case": {
+    "Clinical note summarization": 188000
+   }
+  }
+ ]
+}

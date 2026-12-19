@@ -1,0 +1,50 @@
+{
+ "account_id": "001DEMO00000000C",
+ "available": true,
+ "unit": "credits",
+ "commit_per_month": 250000,
+ "rate_limit_events_30d": 3,
+ "seats": {
+  "licensed": 150,
+  "active_30d": 139
+ },
+ "use_cases": [
+  {
+   "name": "Shipment exception agent",
+   "stage": "production",
+   "sponsor": "Marcus Bell"
+  },
+  {
+   "name": "Customs document extraction",
+   "stage": "pilot",
+   "sponsor": "Aisha Karim",
+   "note": "pilot exit criteria: 97% field accuracy on 1,000 declarations; at 96.2% on 2026-12-12"
+  }
+ ],
+ "months": [
+  {
+   "month": "2026-09",
+   "used": 205000,
+   "by_use_case": {
+    "Shipment exception agent": 190000,
+    "Customs document extraction": 15000
+   }
+  },
+  {
+   "month": "2026-10",
+   "used": 221000,
+   "by_use_case": {
+    "Shipment exception agent": 196000,
+    "Customs document extraction": 25000
+   }
+  },
+  {
+   "month": "2026-11",
+   "used": 232000,
+   "by_use_case": {
+    "Shipment exception agent": 198000,
+    "Customs document extraction": 34000
+   }
+  }
+ ]
+}

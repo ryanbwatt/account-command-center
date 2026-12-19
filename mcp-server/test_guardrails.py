@@ -13,10 +13,10 @@ def setup(owner=ME):
     calls.clear()
     server._SF_OWNER_ID = ME
     server._SF_TARGET_ORG = "me@example.com"
-    server.F["dealhub_quote_id"] = "DH_Quote__c"
+    server.F["quote_id"] = "Quote_Id__c"
     server._SF_AUDIT_LOG = Path(tempfile.mkdtemp()) / "audit.log"
     rec = {"Id": "006X", "Name": "Test Opp", "OwnerId": owner, "StageName": "Prospecting",
-           "Amount": 1200.0, "Probability": 10, "DH_Quote__c": None}
+           "Amount": 1200.0, "Probability": 10, "Quote_Id__c": None}
 
     def fake_run(args):
         calls.append(args)
@@ -82,6 +82,18 @@ def test_invalid_values_rejected():
                    {"Amount": -1}, {"CloseDate": "12/31/2099"}, {"CloseDate": "2000-01-01"}):
         raises(ValueError, server.sf_update_opportunity, "006X", fields, dry_run=False)
     assert writes() == []
+
+
+def test_usage_sums_tenants_and_reports_missing_feed():
+    server.F.update(account_usage="AU__c", month="Month__c", tenant_monthly_usage="TMU__c",
+                    account="Acct__c", bandwidth_combined_gb="BW__c", average_storage_gb="ST__c")
+    rows = [{"AU__r": {"Month__c": "11/1/2026"}, "BW__c": 10, "ST__c": 1},
+            {"AU__r": {"Month__c": "11/1/2026"}, "BW__c": 5, "ST__c": 2}]
+    server._sf_query = lambda soql: {"records": rows}
+    out = server.usage_get_monthly("001X")
+    assert out["months"] == [{"month": "2026-11", "metrics": {"bandwidth_combined_gb": 15.0, "average_storage_gb": 3.0}}], out
+    del server.F["tenant_monthly_usage"]
+    assert server.usage_get_monthly("001X")["available"] is False
 
 
 if __name__ == "__main__":

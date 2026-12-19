@@ -16,13 +16,13 @@ user and for `/account-brief`. This is the persistent notes layer of the notes-h
 
 | Folder | Holds |
 |---|---|
-| `Notes` | Call & meeting notes. Granola export (with `screenshots/`) and Wispr history live here. |
+| `Notes` | Call & meeting notes. Granola export (with `screenshots/`) and other filed notes live here. |
 | `Contracts` | Active-term order forms, MSAs, POs (`_salesforce_` files from `scripts/pull_contracts.py` + `_active_contract_lines.csv`). Prior terms in `Contracts/Expired/`, unsigned redlines in `Contracts/Drafts/`. |
 | `Commercial` | Quotes, pricing, proposals, ROI / right-sizing, forecasts. |
 | `Business Reviews` | QBR / EBR decks and prep. |
 | `Usage & Reports` | Platform usage reports, CSVs. |
 | `Technical` | Implementation, integrations, JIRA references, architecture. |
-| `Archive` | One-time OneNote / Wispr dump and legacy docs. |
+| `Archive` | One-time note-app dumps and legacy docs. |
 
 The account **MASTER tracker** xlsx stays at the account root (the index doc). Contacts, ARR, and
 opps are **not** copied here — those come live from Salesforce via `/account-brief`.
@@ -31,7 +31,7 @@ opps are **not** copied here — those come live from Salesforce via `/account-b
 
 `YYYY-MM-DD_source_topic.ext` — e.g. `2026-09-09_granola_renewal-call.md`,
 `2026-08-25_usage_rightsizing.xlsx`. Date-first sorts chronologically and greps by date; `source`
-is one of `granola` / `gong` / `wispr` / `internal` / `email`.
+is one of `granola` / `gong` / `internal` / `email`.
 
 ## Operating notes
 

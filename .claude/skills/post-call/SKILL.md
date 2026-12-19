@@ -49,8 +49,8 @@ One draft per call, to the external attendees who were on it (customer domain on
 - Subject: `Recap + next steps: <meeting title, shortened>`
 - `Hi <names>,`, one line of thanks, then **What we heard** (2–3 bullets, their pains in
   plain words), **Next steps** (`<owner>: <action> by <date>`), then `Thanks!` / the user's first name.
-- The user's voice: the email-style memory (`user-email-style.md` under
-  `{paths.claude_config_dir}/projects/<project>/memory/`), if present.
+- The user's voice: the learned lessons in `paths.draft_lessons_file` (written by
+  `/learn-from-edits`), if present.
 - Body file `issues/_post-call/<date>-<slug>.html`; save with
   `scripts/stage_draft.sh new "<a@x.com,b@y.com>" "<subject>" <body file>`.
 - If the attendee list has no customer emails, skip the draft and say so.

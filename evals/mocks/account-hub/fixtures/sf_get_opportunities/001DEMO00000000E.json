@@ -1,0 +1,22 @@
+[
+ {
+  "Id": "006DEMO0000000E1",
+  "Name": "Cobalt Retail - Renewal FY27",
+  "Type": "Renewal",
+  "StageName": "Negotiation",
+  "Amount": 420000,
+  "CloseDate": "2027-01-20",
+  "ForecastCategory": "Commit",
+  "Probability": 85,
+  "OwnerId": "005DEMO000000002",
+  "NextStep": "2026-12-08: legal redlines in progress",
+  "Description": "",
+  "AccountId": "001DEMO00000000E",
+  "Account": {
+   "Name": "Cobalt Retail"
+  },
+  "Owner": {
+   "Name": "Sam Rivera"
+  }
+ }
+]

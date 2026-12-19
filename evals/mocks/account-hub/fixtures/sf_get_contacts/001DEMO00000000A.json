@@ -1,0 +1,26 @@
+[
+ {
+  "Id": "003DEMO0000000A1",
+  "Name": "Priya Natarajan",
+  "Title": "VP, AI Platform",
+  "Email": "priya.natarajan@meridian-bank.example",
+  "LastActivityDate": "2026-12-10",
+  "role": "champion"
+ },
+ {
+  "Id": "003DEMO0000000A2",
+  "Name": "Wen Li",
+  "Title": "Director, Fraud Operations",
+  "Email": "wen.li@meridian-bank.example",
+  "LastActivityDate": "2026-12-10",
+  "role": "pilot sponsor"
+ },
+ {
+  "Id": "003DEMO0000000A3",
+  "Name": "Daniel Osei",
+  "Title": "Head of Procurement",
+  "Email": "daniel.osei@meridian-bank.example",
+  "LastActivityDate": "2026-07-01",
+  "role": "economic buyer"
+ }
+]

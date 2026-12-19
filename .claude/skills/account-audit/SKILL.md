@@ -6,13 +6,14 @@ description: Audit one customer's contracted commits against actual Salesforce u
 # Account Audit (`/account-audit <customer>`)
 
 Answers three questions for one account: **Upsell?** **Churn risk?** **What can't we see?**
-Read-only on every system. Absorbs the former `/overages-upsell` skill (customer spreadsheet is step 6).
+Read-only on every system. The customer rightsizing spreadsheet is step 6.
 
 ## Rules (non-negotiable)
 
-- **Usage source of truth:** trust Salesforce only for **bandwidth** and **storage**. Streams,
-  transcoding, plays, seats, AI interactions, captioning credits etc. → ask the user for the number, or list under
-  Manual check. Never use SF's streams/transcoding figures in a verdict.
+- **Usage source of truth:** trust Salesforce only for the metered pools your org syncs reliably
+  into the monthly-usage object (the usage metric fields in step 1.4, e.g. a consumption pool and a
+  storage pool). Seats, API calls, AI/agent interactions, credit packs etc. → ask the user for the
+  number, or list under Manual check. Never use an unsynced or unreliable SF figure in a verdict.
 - **Commits come from the contract, never SF allowance fields.** Allowances on the account-usage object (`sf_fields.account_usage`) and
   the account usage-status field (`sf_fields.usage_status`) are stale (often years out of date vs. the signed order form). Show the usage-status field only as "SF says:" and note disagreement.
 - **Unit price** = annual line total ÷ quantity (`annual_unit_price` in the CSV). CPQ net prices are
@@ -35,23 +36,26 @@ relationship name (swap its `__c` suffix for `__r`).
    `quote ... (not contracted)`, the renewal was won but never contracted in CPQ — the lines come from
    the primary quote, so confirm them against the signed order form and note "SF needs realignment"
    in the output. Then read the active order form PDF
-   (top level of `Contracts/`, not `Expired/`) with `pdftotext -layout` → the **TOTAL USAGE RIGHTS**
-   table gives the authoritative pools, cycles and overage fees. Pools stack (included + every
-   add-on line). "Bandwidth + Storage" is a separate combined pool that absorbs overflow from either.
+   (top level of `Contracts/`, not `Expired/`) with `pdftotext -layout` → the **usage-entitlement
+   table in the order form** gives the authoritative pools, cycles and overage fees. Pools stack
+   (included + every add-on line). If the contract defines a combined pool that absorbs overflow
+   from two others, track it as its own pool.
 4. Usage (SF, monthly):
    ```
-   SELECT {account_usage}__r.{month}, {partner_id}__r.Name, {bandwidth_combined_gb}, {average_storage_gb}
-   FROM {pid_monthly_usage} WHERE {account_usage}__r.{account} = '<AccountId>'
+   SELECT {account_usage}__r.{month}, {tenant_lookup}__r.Name, {bandwidth_combined_gb}, {average_storage_gb}
+   FROM {tenant_monthly_usage} WHERE {account_usage}__r.{account} = '<AccountId>'
    ```
-   Sum across all PIDs per month and list the PIDs (a missing/mis-mapped PID shows up here).
+   `{bandwidth_combined_gb}` and `{average_storage_gb}` are your usage metric fields: one summed
+   metric (e.g. consumption credits, tokens, API calls) and one averaged metric (e.g. storage, seats).
+   Sum across all tenants per month and list the tenant IDs (a missing/mis-mapped tenant shows up here).
    The month field (`{month}`) is text (`MM/1/YYYY`) — parse it, don't sort on it. **Drop the current month (partial).**
 
 ## 2. Compute (per measurable pool, current contract year)
 
 - Contract year = the 12-month cycle from the contract Start Date containing today.
 - Need ≥3 complete months in the contract year; otherwise "insufficient data" for that pool.
-- **Bandwidth usage** = sum of monthly GB. **Storage usage** = sum of monthly *average* GB
-  (contract definition: avg 10 GB × 12 months = 120 GB).
+- **Summed metrics** (consumption, API calls, tokens) = sum of monthly totals. **Averaged metrics**
+  (storage, seats) = sum of monthly *averages* (contract definition: avg 10 GB × 12 months = 120 GB-months).
 - Run rate = average of the last 3 complete months.
 - **Projected year-end** = YTD + run rate × months remaining.
 - **Projected utilization** = projected ÷ pool. Overflow beyond a single pool spills into the
@@ -68,24 +72,23 @@ co-termed mid-term add-on; ≤180 days → fold into the renewal.
 
 **Churn risk — Yes** if any of:
 - projected utilization < 50% on any measurable pool
-- trend down > 25% on bandwidth or storage
+- trend down > 25% on any measurable pool
 - a paid, measurable line shows zero usage
 
 Name every trigger that fired, with the numbers. (Thresholds are tunable defaults.)
 
 ## 4. Manual check
 
-Every contract line that isn't bandwidth/storage and has a price or an allowance: streams,
-transcoding, seats/users, AI/conversational-agent interactions, captioning credits, live, PS hours. Rank by
-annual line total, highest first, so the biggest blind spots lead. Ask the user for streams /
-transcoding numbers if the contract has those pools.
+Every contract line that isn't a measurable pool from step 1.4 and has a price or an allowance:
+seats/users, API calls, AI/agent interactions, credit packs, add-on modules, PS hours. Rank by
+annual line total, highest first, so the biggest blind spots lead. Ask the user for numbers the
+product's own admin console can show.
 
 ## 4b. Strategic solutions fit (optional)
 
-If you keep a strategic-solutions playbook (`paths.solutions_playbook`, e.g. agentic learning / revenue
-solutions), every audit also scores each focus solution against its "Opportunity signals" section.
-Evidence comes from the contract lines (which products they own:
-video portal, LMS/LTI, events/webinars, AI content tools, AI avatar/agents), `Notes/` (incl. filed Granola notes) and
+If you keep a focus-solutions playbook (`paths.solutions_playbook`), every audit also scores each
+focus solution against its "Opportunity signals" section. Evidence comes from the contract lines
+(which products and modules they own), `Notes/` (incl. filed Granola notes) and
 Gong. Give each a verdict of **Fit / No / Unknown**, name the signal that fired, the buyer to reach (by title,
 plus a name if one is known), and the entry play from the playbook. Fit is pipeline, not a usage verdict:
 keep it separate from Upsell. At ≤180 days to renewal, say whether to fold the play into the renewal
@@ -103,7 +106,7 @@ Pool | Commit | YTD | Projected | Util | Trend YoY | Unit price | Overage fee
 ...
 SF says: <usage-status field, stripped of HTML> (<agrees/disagrees>)
 Manual check ($/yr): <line> $X · <line> $Y ...
-PIDs: <list>
+Tenant IDs: <list>
 ```
 
 ## 6. Customer spreadsheet (only if Upsell = Yes and the user asks)
@@ -117,7 +120,7 @@ money vs. paying overage. Save to `{paths.accounts_root}/<folder>/Commercial/YYY
   YTD, Projected, Variance, Overage rate, Projected overage cost (total row `#FDE8E8`) · options:
   A Status quo (pay overage), B Growth pack to 80% (recommended), C Multi-year lock with buffer;
   savings row `#E9EFF5`.
-- **Tab 2 "Usage":** monthly bandwidth + storage rows from SF, with `SUM` / `AVERAGE` and the
+- **Tab 2 "Usage":** monthly rows for each measurable pool from SF, with `SUM` / `AVERAGE` and the
   trailing-12 total as native formulas that Tab 1 references.
 - Format: Calibri 11 everywhere (bold headers/totals only), default row heights, no borders,
   headers `#334D6E` with white text, subtotals `#F2F4F7`.

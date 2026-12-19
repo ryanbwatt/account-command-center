@@ -1,0 +1,22 @@
+[
+ {
+  "Id": "006DEMO0000000F1",
+  "Name": "Quillon Legal - Litigation support expansion",
+  "Type": "Upsell",
+  "StageName": "Discovery",
+  "Amount": 120000,
+  "CloseDate": "2027-06-30",
+  "ForecastCategory": "Pipeline",
+  "Probability": 20,
+  "OwnerId": "005DEMO000000001",
+  "NextStep": "2026-12-12: Elena wants deposition summary demo in Q1",
+  "Description": "",
+  "AccountId": "001DEMO00000000F",
+  "Account": {
+   "Name": "Quillon Legal"
+  },
+  "Owner": {
+   "Name": "Jordan Lee"
+  }
+ }
+]

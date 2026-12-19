@@ -1,0 +1,411 @@
+{
+ "tools": [
+  {
+   "name": "sf_search_accounts",
+   "description": "Search accounts by name. Returns [{id, name, type, owner, arr}].",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "limit": {
+      "default": 10,
+      "type": "integer"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "type": "object"
+   },
+   "outputSchema": {
+    "properties": {
+     "result": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "result"
+    ],
+    "type": "object",
+    "x-fastmcp-wrap-result": true
+   },
+   "_meta": {
+    "fastmcp": {
+     "tags": []
+    }
+   }
+  },
+  {
+   "name": "sf_get_account",
+   "description": "Account details: ARR, MRR, contract dates, renewal date, owner, industry.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "account_id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "account_id"
+    ],
+    "type": "object"
+   },
+   "outputSchema": {
+    "additionalProperties": true,
+    "type": "object"
+   },
+   "_meta": {
+    "fastmcp": {
+     "tags": []
+    }
+   }
+  },
+  {
+   "name": "sf_get_opportunities",
+   "description": "Open and recently closed opportunities for an account.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "account_id": {
+      "type": "string"
+     },
+     "limit": {
+      "default": 20,
+      "type": "integer"
+     }
+    },
+    "required": [
+     "account_id"
+    ],
+    "type": "object"
+   },
+   "outputSchema": {
+    "properties": {
+     "result": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "result"
+    ],
+    "type": "object",
+    "x-fastmcp-wrap-result": true
+   },
+   "_meta": {
+    "fastmcp": {
+     "tags": []
+    }
+   }
+  },
+  {
+   "name": "sf_get_contacts",
+   "description": "Key contacts for an account (Name, Title, Email, LastActivityDate, role).",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "account_id": {
+      "type": "string"
+     },
+     "limit": {
+      "default": 20,
+      "type": "integer"
+     }
+    },
+    "required": [
+     "account_id"
+    ],
+    "type": "object"
+   },
+   "outputSchema": {
+    "properties": {
+     "result": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "result"
+    ],
+    "type": "object",
+    "x-fastmcp-wrap-result": true
+   },
+   "_meta": {
+    "fastmcp": {
+     "tags": []
+    }
+   }
+  },
+  {
+   "name": "sf_get_my_opportunities",
+   "description": "All open opportunities owned by the configured user.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "stage_filter": {
+      "default": "",
+      "type": "string"
+     },
+     "type_filter": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null
+     },
+     "quarters_ahead": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null
+     },
+     "limit": {
+      "default": 50,
+      "type": "integer"
+     }
+    },
+    "type": "object"
+   },
+   "outputSchema": {
+    "properties": {
+     "result": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "result"
+    ],
+    "type": "object",
+    "x-fastmcp-wrap-result": true
+   },
+   "_meta": {
+    "fastmcp": {
+     "tags": []
+    }
+   }
+  },
+  {
+   "name": "sf_update_opportunity",
+   "description": "Update fields on an opportunity YOU OWN. Same guardrails as the real hub:\nowner check, field allowlist, validation, dry_run=True returns a before/after diff.\nDemo mode never persists: dry_run=False reports what would have been written.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "opportunity_id": {
+      "type": "string"
+     },
+     "fields": {
+      "additionalProperties": true,
+      "type": "object"
+     },
+     "dry_run": {
+      "default": true,
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "opportunity_id",
+     "fields"
+    ],
+    "type": "object"
+   },
+   "outputSchema": {
+    "additionalProperties": true,
+    "type": "object"
+   },
+   "_meta": {
+    "fastmcp": {
+     "tags": []
+    }
+   }
+  },
+  {
+   "name": "usage_get_monthly",
+   "description": "Monthly consumption vs. commit for an account: months[{month, used, by_use_case}],\ncommit_per_month, seats {licensed, active_30d}, use_cases[{name, stage, sponsor}],\nrate_limit_events_30d. Returns available=false when no usage feed is mapped.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "account_id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "account_id"
+    ],
+    "type": "object"
+   },
+   "outputSchema": {
+    "additionalProperties": true,
+    "type": "object"
+   },
+   "_meta": {
+    "fastmcp": {
+     "tags": []
+    }
+   }
+  },
+  {
+   "name": "gong_search_calls",
+   "description": "Recent recorded calls for an account. Returns [{id, title, date, duration_mins, parties, brief, url}].",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "account_name": {
+      "type": "string"
+     },
+     "days_back": {
+      "default": 90,
+      "type": "integer"
+     },
+     "limit": {
+      "default": 10,
+      "type": "integer"
+     }
+    },
+    "required": [
+     "account_name"
+    ],
+    "type": "object"
+   },
+   "outputSchema": {
+    "properties": {
+     "result": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "result"
+    ],
+    "type": "object",
+    "x-fastmcp-wrap-result": true
+   },
+   "_meta": {
+    "fastmcp": {
+     "tags": []
+    }
+   }
+  },
+  {
+   "name": "gong_get_call_highlights",
+   "description": "Brief, numbered key points and next steps (with owners) for one call.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "call_id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "call_id"
+    ],
+    "type": "object"
+   },
+   "outputSchema": {
+    "additionalProperties": true,
+    "type": "object"
+   },
+   "_meta": {
+    "fastmcp": {
+     "tags": []
+    }
+   }
+  },
+  {
+   "name": "gong_get_call_transcript",
+   "description": "Demo calls have highlights only; the verbatim transcript is not stored.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "call_id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "call_id"
+    ],
+    "type": "object"
+   },
+   "outputSchema": {
+    "additionalProperties": true,
+    "type": "object"
+   },
+   "_meta": {
+    "fastmcp": {
+     "tags": []
+    }
+   }
+  },
+  {
+   "name": "jira_search",
+   "description": "Search tickets with a JQL query. Demo matches on the account name or key prefix in the query.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "jql": {
+      "type": "string"
+     },
+     "limit": {
+      "default": 20,
+      "type": "integer"
+     }
+    },
+    "required": [
+     "jql"
+    ],
+    "type": "object"
+   },
+   "outputSchema": {
+    "properties": {
+     "result": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "result"
+    ],
+    "type": "object",
+    "x-fastmcp-wrap-result": true
+   },
+   "_meta": {
+    "fastmcp": {
+     "tags": []
+    }
+   }
+  }
+ ]
+}

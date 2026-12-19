@@ -1,0 +1,18 @@
+[
+ {
+  "Id": "003DEMO0000000C1",
+  "Name": "Marcus Bell",
+  "Title": "Director, Operations Automation",
+  "Email": "marcus.bell@brightline.example",
+  "LastActivityDate": "2026-12-15",
+  "role": "champion"
+ },
+ {
+  "Id": "003DEMO0000000C2",
+  "Name": "Aisha Karim",
+  "Title": "Customs Compliance Lead",
+  "Email": "aisha.karim@brightline.example",
+  "LastActivityDate": "2026-12-15",
+  "role": "pilot sponsor"
+ }
+]

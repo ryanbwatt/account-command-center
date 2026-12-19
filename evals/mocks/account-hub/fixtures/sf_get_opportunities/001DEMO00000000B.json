@@ -1,0 +1,22 @@
+[
+ {
+  "Id": "006DEMO0000000B1",
+  "Name": "Halcyon Health - Renewal FY27",
+  "Type": "Renewal",
+  "StageName": "Proposal",
+  "Amount": 600000,
+  "CloseDate": "2027-03-15",
+  "ForecastCategory": "Commit",
+  "Probability": 70,
+  "OwnerId": "005DEMO000000001",
+  "NextStep": "2026-10-02: send renewal proposal to Lena",
+  "Description": "",
+  "AccountId": "001DEMO00000000B",
+  "Account": {
+   "Name": "Halcyon Health"
+  },
+  "Owner": {
+   "Name": "Jordan Lee"
+  }
+ }
+]

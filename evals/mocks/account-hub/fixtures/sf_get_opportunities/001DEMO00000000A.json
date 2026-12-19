@@ -1,0 +1,42 @@
+[
+ {
+  "Id": "006DEMO0000000A1",
+  "Name": "Meridian Bank - Renewal FY27",
+  "Type": "Renewal",
+  "StageName": "Negotiation",
+  "Amount": 1440000,
+  "CloseDate": "2027-06-15",
+  "ForecastCategory": "Commit",
+  "Probability": 80,
+  "OwnerId": "005DEMO000000001",
+  "NextStep": "2026-12-10: share capacity plan for month-end close",
+  "Description": "",
+  "AccountId": "001DEMO00000000A",
+  "Account": {
+   "Name": "Meridian Bank"
+  },
+  "Owner": {
+   "Name": "Jordan Lee"
+  }
+ },
+ {
+  "Id": "006DEMO0000000A2",
+  "Name": "Meridian Bank - Fraud Ops agent expansion",
+  "Type": "Upsell",
+  "StageName": "Qualified",
+  "Amount": 360000,
+  "CloseDate": "2027-03-31",
+  "ForecastCategory": "Pipeline",
+  "Probability": 30,
+  "OwnerId": "005DEMO000000001",
+  "NextStep": "2026-12-10: Wen Li wants false-positive eval results before budget ask",
+  "Description": "",
+  "AccountId": "001DEMO00000000A",
+  "Account": {
+   "Name": "Meridian Bank"
+  },
+  "Owner": {
+   "Name": "Jordan Lee"
+  }
+ }
+]

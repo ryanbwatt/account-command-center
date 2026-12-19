@@ -1,0 +1,12 @@
+{
+ "id": "001DEMO00000000B",
+ "name": "Halcyon Health",
+ "type": "Customer",
+ "industry": "Healthcare",
+ "arr": 600000,
+ "mrr": 50000,
+ "contract_start": "2026-04-01",
+ "contract_end": "2027-03-31",
+ "renewal_date": "2027-03-31",
+ "owner": "Jordan Lee"
+}

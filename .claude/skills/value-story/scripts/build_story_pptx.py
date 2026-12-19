@@ -7,7 +7,7 @@ Usage:
 
 Spec:
   {"customer", "period", "headline",
-   "audiences": ["Employees", ...]            # cover chips kept: Customers / Employees / Learners / Audiences
+   "audiences": ["Employees", ...]            # audience labels; with a template, keeps cover chips named "Chip <label>"
    "pillars": {"Stabilize": text, "Compete": text, "Grow": text},
    "featured": [title, text],                 # optional 4th glance block (e.g. AI)
    "stat": [big, small],                      # optional 3rd stat after money saved / made
@@ -91,8 +91,8 @@ def build(spec, out):
     put(ph(cover, 0), "Your value story")
     put(ph(cover, 1), f"{spec['customer']}  ·  {spec['period']}")
     keep = set(spec.get("audiences") or [])
-    for chip in named(cover, "Journey "):
-        name = chip.name.removeprefix("Journey ")
+    for chip in named(cover, "Chip "):
+        name = chip.name.removeprefix("Chip ")
         put(chip.text_frame, name) if not keep or name in keep else drop(chip)
 
     # 2. At a glance: Stabilize / Compete / Grow (+ featured), stat strip = saved, made, custom
@@ -138,9 +138,9 @@ def build(spec, out):
                     run.font.size = Pt(12)
 
     # 4. Next quarter, 5. Close
-    rows_slide(prs, "3_3 text box", [12, 18, 19], [20, 21, 22], 23, 16,
+    rows_slide(prs, "Rows 3", [12, 18, 19], [20, 21, 22], 23, 16,
                spec.get("next", []), footer, "Next quarter's value")
-    prs.slides.add_slide(layout(prs, "2_Section Header"))
+    prs.slides.add_slide(layout(prs, "Close"))
 
     for i, s in enumerate(prs.slides, 1):
         s.notes_slide.notes_text_frame.text = notes.get(i, "")

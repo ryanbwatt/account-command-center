@@ -9,12 +9,11 @@ your accounts and file it into the per-account folders: <accounts_root>/<account
   - Active-term files (and anything titled MSA / Master (Services) Agreement) land in Contracts/;
     prior-term files land in Contracts/Expired/. Files filed in the wrong place are moved.
   - "Active term" = an Activated Contract that hasn't ended. If there is none but the newest won
-    renewal was never contracted in CPQ (account shows "Needs Realignment"), its primary quote
+    renewal was never contracted in CPQ, its primary quote
     defines the active term instead.
   - Contracts/_active_contract_lines.csv is rewritten every run from the account's active
-    DealHub subscription lines (DealHub replaced CPQ; prices are already annual).
-    Only if DealHub has none does it fall back to the legacy CPQ quote's lines, annualized
-    (term total ÷ prorate multiplier).
+    quoting tool subscription lines (prices already annual), falling back to CPQ quote lines,
+    annualized (term total ÷ prorate multiplier), when the quoting tool has none.
   - Idempotent: a file whose name already exists under Contracts/ is not downloaded again.
 
 Usage:
@@ -121,9 +120,9 @@ def pull_account(acct: dict, dry: bool) -> dict:
         "sbqq_primary", "sbqq_productname", "sbqq_quantity", "sbqq_nettotal", "sbqq_proratemultiplier",
         "sbqq_listprice", "sbqq_effectivestartdate", "sbqq_effectiveenddate", "sbqq_quote", "sbqq_quoteline",
         "sbqq_quote"])
-    dh_qty, dh_total, dh_sales, dh_start, dh_end, dh_obj, dh_acct, dh_status = map(fld, [
-        "dealhub_quantity", "dealhub_total_price", "dealhub_sales_price", "dealhub_subscription_start_date",
-        "dealhub_subscription_end_date", "dealhub_subscription", "dealhub_account", "dealhub_status"])
+    q_qty, q_total, q_sales, q_start, q_end, q_obj, q_acct, q_status = map(fld, [
+        "quote_quantity", "quote_total_price", "quote_sales_price", "quote_subscription_start_date",
+        "quote_subscription_end_date", "quote_subscription", "quote_account", "quote_status"])
 
     contracts = query(
         f"SELECT Id, ContractNumber, Status, StartDate, EndDate, {c_opp} FROM Contract WHERE AccountId = '{aid}'"
@@ -137,18 +136,17 @@ def pull_account(acct: dict, dry: bool) -> dict:
     active_start = min((date.fromisoformat(c["StartDate"]) for c in active), default=None)
     term_label = ", ".join(f"contract {c['ContractNumber']} {c['StartDate']}..{c['EndDate']}" for c in active)
 
-    # DealHub replaced CPQ; its subscription lines are the live book, CPQ lines migrated in.
-    # The DealHub total price is already annual (matched CPQ term/multiplier on most migrated
-    # lines; most misses were corrupt CPQ prices), so multiplier = 1.
-    dh_rows = [
-        line_row(name, f"dealhub {s[rel('dealhub_opportunity')]['Name'] if s[rel('dealhub_opportunity')] else 'subscription'}",
-                 s[rel("dealhub_product")]["Name"] if s[rel("dealhub_product")] else None, s[dh_qty],
-                 s[dh_total], 1, s[dh_sales], s[dh_start], s[dh_end])
+    # Quoting tool subscription lines are the live book; their total price is already annual,
+    # so multiplier = 1.
+    q_rows = [
+        line_row(name, f"quote {s[rel('quote_opportunity')]['Name'] if s[rel('quote_opportunity')] else 'subscription'}",
+                 s[rel("quote_product")]["Name"] if s[rel("quote_product")] else None, s[q_qty],
+                 s[q_total], 1, s[q_sales], s[q_start], s[q_end])
         for s in query(
-            f"SELECT {rel('dealhub_opportunity')}.Name, {rel('dealhub_product')}.Name, {dh_qty}, {dh_total}, "
-            f"{dh_sales}, {dh_start}, {dh_end} "
-            f"FROM {dh_obj} WHERE {dh_acct} = '{aid}' AND {dh_status} = 'Active' "
-            f"AND {dh_end} >= TODAY ORDER BY {rel('dealhub_product')}.Name"
+            f"SELECT {rel('quote_opportunity')}.Name, {rel('quote_product')}.Name, {q_qty}, {q_total}, "
+            f"{q_sales}, {q_start}, {q_end} "
+            f"FROM {q_obj} WHERE {q_acct} = '{aid}' AND {q_status} = 'Active' "
+            f"AND {q_end} >= TODAY ORDER BY {rel('quote_product')}.Name"
         )
     ]
     rows = []
@@ -175,8 +173,8 @@ def pull_account(acct: dict, dry: bool) -> dict:
                     rows.append(line_row(name, f"quote {quote['Name']} (not contracted)", l[q_prod],
                                          l[q_qty], l[q_net], l[q_mult],
                                          l[q_list], l[q_estart], l[q_eend]))
-    # Legacy CPQ quote lines only when DealHub has nothing for the account.
-    rows = dh_rows or rows
+    # CPQ quote lines only when the quoting tool has nothing for the account.
+    rows = q_rows or rows
 
     entities = [aid] + [c["Id"] for c in contracts] + list(opp_close)
     docs: dict[str, dict] = {}

@@ -1,0 +1,12 @@
+{
+ "id": "001DEMO00000000F",
+ "name": "Quillon Legal",
+ "type": "Customer",
+ "industry": "Legal",
+ "arr": 240000,
+ "mrr": 20000,
+ "contract_start": "2026-10-15",
+ "contract_end": "2027-10-14",
+ "renewal_date": "2027-10-14",
+ "owner": "Jordan Lee"
+}
