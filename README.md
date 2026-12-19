@@ -85,7 +85,10 @@ book, with and without the plugin:
 | `radar-not-visible` | under-pacing vs. saturation, missing feed marked not visible | 1.00 | 0.00 |
 | `plan-criteria-as-evals` | measurable acceptance criteria, ramp-aware pacing, no invented ROI | 1.00 | 0.00 |
 
-Results from `claude plugin eval .`, one run per arm, 2026-12-19 (mean Δ +0.92, $1.97).
+Results from `claude plugin eval .` on 2026-12-19:
+- **With vs. without:** one run per arm, mean Δ +0.92.
+- **Pass^3:** three runs per case with the plugin, 18 of 18 runs scored 1.0.
+- **Cost:** $6.38 total.
 Rerun them after any skill change:
 
 ```bash
